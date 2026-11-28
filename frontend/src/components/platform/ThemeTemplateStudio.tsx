@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { STOREFRONT_THEMES } from "@/lib/storefront-themes";
 import { PLATFORM_DEMO_STORE_BY_THEME } from "@/components/platform/platform-content";
 import { PlatformReveal } from "@/components/platform/PlatformReveal";
@@ -25,9 +25,39 @@ const LOOK_SHOWCASE_PHOTOS: Record<string, string> = {
 
 export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [mobileSlide, setMobileSlide] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const trimmedName = storeName.trim();
   const displayStoreName = trimmedName || "Your Store";
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const step = (firstCard?.offsetWidth || el.clientWidth * 0.74) + 16;
+    const nextIdx = Math.min(
+      STOREFRONT_THEMES.length - 1,
+      Math.max(0, Math.round(el.scrollLeft / step))
+    );
+    if (nextIdx !== mobileSlide) {
+      setMobileSlide(nextIdx);
+    }
+  };
+
+  const scrollToSlide = (idx: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const clamped = Math.min(STOREFRONT_THEMES.length - 1, Math.max(0, idx));
+    const target = el.children[clamped] as HTMLElement | undefined;
+    if (target) {
+      el.scrollTo({
+        left: Math.max(0, target.offsetLeft - 16),
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    }
+    setMobileSlide(clamped);
+  };
 
   return (
     <section
@@ -48,7 +78,11 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
         </PlatformReveal>
 
         {/* Mobile horizontal snap peek carousel; Desktop 4-col even grid */}
-        <div className="mt-10 sm:mt-16 flex overflow-x-auto snap-x snap-mandatory gap-4 px-4 -mx-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:items-stretch no-scrollbar pb-2">
+        <div
+          ref={carouselRef}
+          onScroll={handleCarouselScroll}
+          className="mt-10 sm:mt-16 flex overflow-x-auto snap-x snap-mandatory gap-4 px-4 -mx-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:items-stretch no-scrollbar pb-2"
+        >
           {STOREFRONT_THEMES.map((theme, idx) => {
             const nextWizard = trimmedName
               ? `/merchant/new?theme=${encodeURIComponent(theme.id)}&name=${encodeURIComponent(trimmedName)}`
@@ -201,6 +235,53 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
               </motion.div>
             );
           })}
+        </div>
+
+        {/* Mobile scroll indicator & prev/next controls */}
+        <div className="mt-4 flex sm:hidden items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Storefront looks">
+            {STOREFRONT_THEMES.map((theme, idx) => (
+              <button
+                key={theme.id}
+                type="button"
+                role="tab"
+                aria-selected={mobileSlide === idx}
+                aria-label={`Show ${theme.displayName}`}
+                onClick={() => scrollToSlide(idx)}
+                className="min-h-[44px] px-1 flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all ${
+                    mobileSlide === idx ? "w-5 bg-accent" : "w-1.5 bg-line-strong"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <span className="font-mono text-[11px] text-ink-3 mr-1 tabular-nums">
+              {mobileSlide + 1} / {STOREFRONT_THEMES.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => scrollToSlide(mobileSlide - 1)}
+              disabled={mobileSlide === 0}
+              aria-label="Previous look"
+              className="min-h-[44px] min-w-[44px] rounded-full border border-line bg-card text-ink disabled:opacity-35 inline-flex items-center justify-center cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSlide(mobileSlide + 1)}
+              disabled={mobileSlide === STOREFRONT_THEMES.length - 1}
+              aria-label="Next look"
+              className="min-h-[44px] min-w-[44px] rounded-full border border-line bg-card text-ink disabled:opacity-35 inline-flex items-center justify-center cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

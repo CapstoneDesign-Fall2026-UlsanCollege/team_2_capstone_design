@@ -24,6 +24,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export function PlatformNav() {
   const pathname = usePathname();
+  const isAuthRoute = pathname === "/login" || pathname === "/signup";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [hasStores, setHasStores] = useState(false);
@@ -106,7 +107,7 @@ export function PlatformNav() {
 
   return (
     <header className="sticky top-0 left-0 right-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-line">
-      <div className="max-w-[1180px] mx-auto px-4 sm:px-7 h-16 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-7 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
         {/* Left: Brand logo */}
         <Link
           href="/"
@@ -115,42 +116,46 @@ export function PlatformNav() {
           <ShopCraftLogo />
         </Link>
 
-        {/* Center: Minimalist Navigation Links */}
-        <nav
-          aria-label="Main navigation"
-          className="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-ink-2"
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = pathname === "/" && activeId === item.id;
-            return (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => {
-                  lastActiveRef.current = item.id;
-                  setActiveId(item.id);
-                }}
-                className={`relative inline-flex items-center min-h-[44px] px-1 transition-colors whitespace-nowrap ${
-                  isActive ? "text-ink font-semibold" : "hover:text-ink"
-                }`}
-              >
-                {item.label}
-                {isActive && (
-                  <motion.span
-                    layoutId="platform-nav-underline"
-                    aria-hidden="true"
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 420, damping: 34 }
-                    }
-                    className="absolute left-1 right-1 bottom-2 h-[2px] rounded-full bg-accent"
-                  />
-                )}
-              </a>
-            );
-          })}
-        </nav>
+        {/* Center: Minimalist Navigation Links (hidden on auth pages) */}
+        {!isAuthRoute ? (
+          <nav
+            aria-label="Main navigation"
+            className="hidden md:flex items-center justify-self-center gap-7 text-[13.5px] font-medium text-ink-2"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = pathname === "/" && activeId === item.id;
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => {
+                    lastActiveRef.current = item.id;
+                    setActiveId(item.id);
+                  }}
+                  className={`relative inline-flex items-center min-h-[44px] px-1 transition-colors whitespace-nowrap ${
+                    isActive ? "text-ink font-semibold" : "hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="platform-nav-underline"
+                      aria-hidden="true"
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 34 }
+                      }
+                      className="absolute left-1 right-1 bottom-2 h-[2px] rounded-full bg-accent"
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+        ) : (
+          <div className="hidden md:block" aria-hidden="true" />
+        )}
 
         {/* Right: Desktop Action Buttons + Theme Toggle */}
         <div className="hidden md:flex items-center justify-self-end gap-3">
@@ -176,21 +181,23 @@ export function PlatformNav() {
               <LayoutDashboard className="w-3.5 h-3.5" />
               <span>Console</span>
             </Link>
-          ) : (
+          ) : pathname !== "/login" ? (
             <Link
               href="/login?next=/merchant"
               className="inline-flex items-center min-h-[44px] text-[13.5px] font-medium text-ink-2 hover:text-ink transition-colors px-2"
             >
               Log in
             </Link>
-          )}
+          ) : null}
 
-          <Link
-            href={primaryHref}
-            className="inline-flex items-center min-h-[44px] rounded-full bg-btn hover:bg-btn-hover text-btn-ink font-semibold text-[13.5px] px-[18px] transition-colors whitespace-nowrap"
-          >
-            {primaryLabel}
-          </Link>
+          {pathname !== "/signup" && (
+            <Link
+              href={primaryHref}
+              className="inline-flex items-center min-h-[44px] rounded-full bg-btn hover:bg-btn-hover text-btn-ink font-semibold text-[13.5px] px-[18px] transition-colors whitespace-nowrap"
+            >
+              {primaryLabel}
+            </Link>
+          )}
         </div>
 
         {/* Mobile: Theme Toggle + CTA + Hamburger */}
@@ -208,22 +215,35 @@ export function PlatformNav() {
             )}
           </button>
 
-          <Link
-            href={primaryHref}
-            className="inline-flex items-center min-h-[44px] rounded-full bg-btn hover:bg-btn-hover text-btn-ink font-semibold text-xs px-3.5 transition-colors whitespace-nowrap"
-          >
-            {primaryLabel}
-          </Link>
+          {pathname !== "/signup" && (
+            <Link
+              href={primaryHref}
+              className="inline-flex items-center min-h-[44px] rounded-full bg-btn hover:bg-btn-hover text-btn-ink font-semibold text-xs px-3.5 transition-colors whitespace-nowrap"
+            >
+              {primaryLabel}
+            </Link>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-paper-2 cursor-pointer"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {pathname === "/signup" && (
+            <Link
+              href="/login?next=/merchant"
+              className="inline-flex items-center min-h-[44px] rounded-full border border-line-strong text-ink font-semibold text-xs px-3.5 transition-colors whitespace-nowrap"
+            >
+              Log in
+            </Link>
+          )}
+
+          {!isAuthRoute && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-paper-2 cursor-pointer"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          )}
         </div>
       </div>
 

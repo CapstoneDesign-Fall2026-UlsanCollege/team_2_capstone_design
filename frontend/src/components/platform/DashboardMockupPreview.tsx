@@ -63,7 +63,7 @@ export function DashboardMockupPreview() {
                   Orders
                 </span>
               </div>
-              <div className="relative aspect-[16/10] bg-paper-2">
+              <div className="hidden sm:block relative aspect-[16/10] bg-paper-2">
                 <Image
                   src="/images/merchant-orders-real.png"
                   alt="ShopCraft merchant orders fulfillment table showing sample order #HR-2026-0001 paid via Khalti"
@@ -74,6 +74,33 @@ export function DashboardMockupPreview() {
                   sizes="(max-width: 1080px) 100vw, 720px"
                   className="w-full h-full object-cover object-top block"
                 />
+              </div>
+              <div className="sm:hidden divide-y divide-line bg-card">
+                {SLIP_ORDERS.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedIdx(idx);
+                      setPrinted(false);
+                    }}
+                    className={`w-full p-3.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                      idx === selectedIdx ? "bg-paper-2" : "bg-card"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-semibold text-ink">{item.id}</p>
+                      <p className="text-xs text-ink-2 truncate mt-0.5">{item.customer} · {item.ward}</p>
+                    </div>
+                    <span
+                      className={`font-mono text-[10px] font-semibold px-2 py-1 rounded-md shrink-0 ${
+                        item.paid ? "bg-paid-bg text-paid-ink" : "bg-cash-bg text-cash-ink"
+                      }`}
+                    >
+                      {item.paid ? "Khalti" : "COD"}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>

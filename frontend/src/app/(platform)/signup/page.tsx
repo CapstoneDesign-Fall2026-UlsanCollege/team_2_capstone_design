@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { PasswordlessAuthCard } from "@/components/auth/OtpInput";
 import { ShopCraftMark } from "@/components/platform/ShopCraftLogo";
+import { PlatformFooter } from "@/components/platform/PlatformFooter";
 import {
   fetchSession,
   logoutSession,
@@ -85,7 +86,8 @@ function SignupContent() {
   };
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] flex flex-col items-center justify-center p-4 sm:p-6 bg-paper text-ink">
+    <div className="min-h-[calc(100dvh-4rem)] flex flex-col bg-paper text-ink">
+      <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-10">
       {/* Brand Icon Header */}
       <div className="mb-6 flex flex-col items-center text-center space-y-2">
         <div className="w-11 h-11 rounded-xl bg-card border border-line flex items-center justify-center">
@@ -205,6 +207,8 @@ function SignupContent() {
           />
         </div>
       )}
+      </div>
+      <PlatformFooter />
     </div>
   );
 }
