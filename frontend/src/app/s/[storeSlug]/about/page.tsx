@@ -11,7 +11,7 @@ import {
   MessageCircle,
   Package,
   Phone,
-  Sparkles,
+  Store,
 } from "lucide-react";
 import { StoreImage } from "@/components/storefront/StoreImage";
 import { StorePublicMetadata } from "@/lib/api";
@@ -119,7 +119,7 @@ export default async function StorefrontAboutPage({
         {/* Dynamic Editorial Story Hero */}
         <section className="space-y-4 border-b border-[var(--border)] pb-8">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[var(--surface)] border border-[var(--border)] text-[11px] text-[var(--ink-2)] font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+            <Store className="w-3.5 h-3.5 text-[var(--primary)]" aria-hidden="true" />
             <span>Independent Merchant · {store.name}</span>
           </div>
 

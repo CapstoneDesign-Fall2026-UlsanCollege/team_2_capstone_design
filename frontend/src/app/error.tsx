@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, RotateCw, Store } from "lucide-react";
+import { AlertCircle, ArrowLeft, RotateCw } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
 
 export default function RootError({

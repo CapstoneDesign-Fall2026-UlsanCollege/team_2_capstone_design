@@ -50,12 +50,6 @@ export function StoreNameForm({
         className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-[20px] sm:rounded-full bg-card border border-line-strong focus-within:border-accent p-2 sm:p-1.5 transition-colors duration-200"
       >
         <div className="flex flex-1 min-w-0 items-center px-3 sm:pl-4">
-          {storeName.length === 0 && (
-            <span
-              aria-hidden="true"
-              className="w-0.5 h-[18px] bg-gold shrink-0 mr-1.5 platform-caret-blink"
-            />
-          )}
           <input
             id={inputId}
             type="text"

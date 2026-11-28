@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { MapPin, Package } from "lucide-react";
+import { Check, MapPin, Package } from "lucide-react";
 import { formatNpr, ProductItem, ProductVariant } from "@/lib/api";
 import { isPlaceholderText, sanitizeStorefrontImageUrl } from "@/lib/storefront-helpers";
 import { Button } from "@/components/ui/button";
@@ -31,10 +31,10 @@ export function ProductGrid({
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center my-6">
         <Package className="w-10 h-10 text-[var(--ink-2)] mx-auto mb-3 opacity-60" aria-hidden="true" />
         <h3 className="font-serif text-base font-bold text-[var(--ink)] mb-1">
-          No Products Found
+          No matching products
         </h3>
         <p className="text-xs text-[var(--ink-2)] max-w-sm mx-auto leading-relaxed">
-          No items match your filter criteria. Try choosing a different collection or clearing your search.
+          Try another category or clear your search.
         </p>
       </div>
     );
@@ -130,7 +130,14 @@ export function ProductGrid({
                   }}
                 >
                   <span className="text-[11px] font-medium text-[var(--ink-2)] shrink-0 pl-1">
-                    {quickAddedId === product.id ? "Added ✓" : "Quick add"}
+                    {quickAddedId === product.id ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Check className="w-3 h-3" aria-hidden="true" />
+                        <span>Added</span>
+                      </span>
+                    ) : (
+                      "Quick add"
+                    )}
                   </span>
                   <div className="flex items-center gap-1 min-w-0 overflow-hidden">
                     {inStockVariants.slice(0, 3).map((variant) => (

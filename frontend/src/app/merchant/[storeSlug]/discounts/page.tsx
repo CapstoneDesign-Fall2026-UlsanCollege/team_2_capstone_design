@@ -10,7 +10,6 @@ import {
   Percent,
   Play,
   Plus,
-  Sparkles,
   Tag,
   Trash2,
   X,
@@ -300,7 +299,7 @@ export default function MerchantDiscountsPage({ params }: PageProps) {
       {/* 3. Nepal Campaign Templates Strip */}
       <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+          <Tag className="w-4 h-4 text-[var(--ink-2)] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <p className="text-xs font-semibold text-[var(--foreground)]">
               Quick Nepal Campaign Presets

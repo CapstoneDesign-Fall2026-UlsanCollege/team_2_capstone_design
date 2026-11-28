@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, Search, Store } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
 
 export default function RootNotFound() {

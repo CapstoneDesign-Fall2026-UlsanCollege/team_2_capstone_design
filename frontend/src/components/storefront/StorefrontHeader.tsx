@@ -66,11 +66,6 @@ export function StorefrontHeader({
     return null;
   }, [announcementMessage, freeShippingThresholdMinor]);
 
-  const cleanTagline = React.useMemo(() => {
-    if (!tagline || isPlaceholderText(tagline)) return null;
-    return tagline.trim();
-  }, [tagline]);
-
   return (
     <div className="w-full">
       {/* 1. Announcement Bar: per-theme announcement tokens, wraps cleanly on 360px mobile without truncation. Hidden if empty. */}

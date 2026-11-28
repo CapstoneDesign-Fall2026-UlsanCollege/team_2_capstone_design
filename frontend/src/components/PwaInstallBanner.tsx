@@ -91,25 +91,22 @@ export default function PwaInstallBanner() {
             </div>
 
             <div className="flex-1 min-w-0 pr-1">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs uppercase tracking-wider font-bold text-white">
-                  ShopCraft Express
-                </span>
-                <span className="bg-emerald-600 text-white text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full font-bold">
-                  Offline Ready
+              <div className="mb-1">
+                <span className="text-sm font-semibold text-white">
+                  ShopCraft
                 </span>
               </div>
               <p className="text-xs text-zinc-400 leading-relaxed mb-3">
-                Add to your home screen for 1-tap Khalti checkout, live Pathao dispatch updates, and instant catalog browsing.
+                Add to your home screen for faster browsing and checkout.
               </p>
 
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleInstallClick}
-                  className="min-h-[44px] px-4 py-2 bg-white text-zinc-950 hover:bg-zinc-100 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 bg-white text-zinc-950 hover:bg-zinc-100 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Download size={14} /> Install App
+                  <Download size={14} /> Install app
                 </button>
                 <button
                   type="button"
@@ -195,9 +192,9 @@ export default function PwaInstallBanner() {
                 setIsVisible(false);
                 localStorage.setItem("pwa_banner_dismissed", "true");
               }}
-              className="w-full min-h-[48px] bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-xs uppercase tracking-widest font-bold rounded-xl transition-colors cursor-pointer shadow-md"
+              className="w-full min-h-[48px] bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
             >
-              Got It
+              Got it
             </button>
           </div>
         </div>

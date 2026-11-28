@@ -406,7 +406,7 @@ export function ProductDetailView({
                 {justAdded ? (
                   <>
                     <Check className="w-4 h-4" aria-hidden="true" />
-                    <span>Added to bag ✓</span>
+                    <span>Added to bag</span>
                   </>
                 ) : !selectedVariant ? (
                   <span>Unavailable</span>
@@ -609,7 +609,12 @@ export function ProductDetailView({
           className="flex-1 h-11 text-xs font-semibold"
         >
           {justAdded
-            ? "Added ✓"
+            ? (
+              <span className="inline-flex items-center justify-center gap-1.5">
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Added</span>
+              </span>
+            )
             : !selectedVariant
             ? "Unavailable"
             : !isInStock

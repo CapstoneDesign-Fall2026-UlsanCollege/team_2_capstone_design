@@ -112,8 +112,8 @@ function LoginContent() {
           <ShopCraftMark className="w-7 h-7" />
         </div>
         <div>
-          <span className="text-xs font-mono font-semibold tracking-widest uppercase text-ink-3">
-            ShopCraft Merchant Access
+          <span className="text-xs font-medium text-ink-2">
+            Merchant console
           </span>
         </div>
       </div>

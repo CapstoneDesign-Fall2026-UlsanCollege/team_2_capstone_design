@@ -129,7 +129,7 @@ export function SetupGuideCard({
               </span>
             </div>
             <p className="text-[13px] text-[var(--ink-2)]">
-              Complete these steps to launch and optimize your store.
+              Finish these steps before you share your store link.
             </p>
           </div>
 

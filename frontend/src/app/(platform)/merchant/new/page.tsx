@@ -13,8 +13,8 @@ import {
   ExternalLink,
   Loader2,
   MapPin,
-  PartyPopper,
   Phone,
+  X,
 } from "lucide-react";
 import {
   ApiError,
@@ -44,7 +44,7 @@ const CATEGORY_OPTIONS = [
   { id: "Bakery, Sweets & Cafe", label: "Bakery, Sweets & Cafe", desc: "Artisanal bakery, local confectionery, roasted snacks" },
   { id: "Organic Honey, Herbs & Spices", label: "Organic Honey & Spices", desc: "Wild cliff honey, cardamom, turmeric, Ayurvedic goods" },
   { id: "Electronics & Tech Accessories", label: "Tech & Accessories", desc: "Custom cables, smart gear, phone cases, electronics" },
-  { id: "General Specialty Goods", label: "Other Specialty Goods", desc: "Curated goods, original creations, local artisan products" },
+  { id: "General Specialty Goods", label: "Other Specialty Goods", desc: "Handmade goods, original creations, and local products" },
 ];
 
 const PROVINCE_OPTIONS = [
@@ -267,47 +267,46 @@ function CreateStoreContent() {
     const storeUrl = `${origin}/s/${createdStore.slug}`;
 
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 text-[var(--sc-ink,#111318)] animate-in fade-in zoom-in-95 duration-200">
-        <div className="p-8 sm:p-10 rounded-2xl border border-[var(--sc-line,#E8E8E1)] bg-[var(--sc-surface,#FFFFFF)] text-center space-y-6 shadow-xl">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 mx-auto flex items-center justify-center">
-            <PartyPopper className="w-8 h-8" />
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 text-ink platform-pop-in">
+        <div className="p-8 sm:p-10 rounded-2xl border border-line bg-card text-center space-y-6">
+          <div className="w-12 h-12 rounded-full bg-paid-bg border border-line text-paid-ink mx-auto flex items-center justify-center">
+            <Check className="w-6 h-6" aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold font-mono border border-emerald-200">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Your store is live on ShopCraft</span>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-paid-ink font-semibold">
+              Store live on ShopCraft
+            </p>
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
               {createdStore.name}
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--sc-ink-2,#4B5060)] max-w-md mx-auto">
-              Your multi-tenant storefront, catalog database, and verified payment rails have been provisioned.
+            <p className="text-sm text-ink-2 max-w-md mx-auto">
+              Your store is live. Share your link or open your console to add your first product.
             </p>
           </div>
 
           {/* Store URL Card with 1-Click Copy */}
-          <div className="p-4 rounded-xl bg-[var(--sc-paper,#FAFAF7)] border border-[var(--sc-line,#E8E8E1)] text-left space-y-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--sc-ink-3,#8B90A0)] block">
+          <div className="p-4 rounded-xl bg-paper-2 border border-line text-left space-y-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-ink-3 block">
               Public Storefront Link
             </span>
-            <div className="flex items-center justify-between gap-3 bg-[var(--sc-surface,#FFFFFF)] p-2.5 rounded-lg border border-[var(--sc-line,#E8E8E1)]">
-              <span className="font-mono text-xs text-[var(--sc-ink,#111318)] truncate font-semibold">
+            <div className="flex items-center justify-between gap-3 bg-card p-2.5 rounded-lg border border-line">
+              <span className="font-mono text-xs text-ink truncate font-semibold">
                 {storeUrl}
               </span>
               <button
                 type="button"
                 onClick={handleCopyStoreLink}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--sc-ink,#111318)] text-[var(--sc-paper,#FAFAF7)] text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-btn hover:bg-btn-hover text-btn-ink text-xs font-medium transition-colors cursor-pointer"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Copied!</span>
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Copy</span>
                   </>
                 )}
@@ -316,26 +315,26 @@ function CreateStoreContent() {
           </div>
 
           {/* Setup Checklist Preview */}
-          <div className="p-4 rounded-xl border border-[var(--sc-line,#E8E8E1)] bg-[var(--sc-surface,#FFFFFF)] text-left space-y-2.5">
-            <span className="text-xs font-bold text-[var(--sc-ink,#111318)] block">
-              Next Steps in Your Merchant Console:
+          <div className="p-4 rounded-xl border border-line bg-paper text-left space-y-2.5">
+            <span className="text-xs font-semibold text-ink block">
+              Next steps in your merchant console
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--sc-ink-2,#4B5060)]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-ink-2">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
                 <span>Storefront URL reserved &amp; live</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[var(--sc-ink-3,#8B90A0)] shrink-0" />
-                <span>Add your first product in Catalog</span>
+                <CheckCircle2 className="w-4 h-4 text-ink-3 shrink-0" />
+                <span>Add your first product</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[var(--sc-ink-3,#8B90A0)] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-ink-3 shrink-0" />
                 <span>Set delivery fees &amp; thresholds</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[var(--sc-ink-3,#8B90A0)] shrink-0" />
-                <span>Connect Khalti or configure COD</span>
+                <CheckCircle2 className="w-4 h-4 text-ink-3 shrink-0" />
+                <span>Add Khalti key or confirm COD</span>
               </div>
             </div>
           </div>
@@ -344,17 +343,18 @@ function CreateStoreContent() {
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <Link
               href={`/merchant/${encodeURIComponent(createdStore.slug)}`}
-              className="flex-1 h-12 flex items-center justify-center font-semibold rounded-xl bg-[var(--sc-ink,#111318)] text-[var(--sc-paper,#FAFAF7)] hover:opacity-90 transition-opacity text-sm shadow-xs cursor-pointer"
+              className="flex-1 h-12 flex items-center justify-center gap-1.5 font-semibold rounded-xl bg-btn hover:bg-btn-hover text-btn-ink transition-colors text-sm cursor-pointer"
             >
-              Open Merchant Console →
+              <span>Open Merchant Console</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             <Link
               href={`/s/${encodeURIComponent(createdStore.slug)}`}
               target="_blank"
-              className="sm:w-48 h-12 flex items-center justify-center gap-1.5 font-semibold rounded-xl border border-[var(--sc-line,#E8E8E1)] bg-[var(--sc-surface,#FFFFFF)] text-[var(--sc-ink,#111318)] hover:bg-[var(--sc-paper,#FAFAF7)] transition-colors text-sm shadow-2xs"
+              className="sm:w-48 h-12 flex items-center justify-center gap-1.5 font-semibold rounded-xl border border-line bg-card text-ink hover:bg-paper-2 transition-colors text-sm"
             >
               <span>Visit Live Store</span>
-              <ExternalLink className="w-4 h-4 text-[var(--sc-ink-2,#4B5060)]" />
+              <ExternalLink className="w-4 h-4 text-ink-2" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -366,32 +366,27 @@ function CreateStoreContent() {
   // Wizard Steps 1, 2
   // ---------------------------------------------------------------------------
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 text-[var(--sc-ink,#111318)]">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 text-ink">
       {/* Wizard Header & Progress Bar */}
-      <div className="space-y-4 mb-8 border-b border-[var(--sc-line,#E8E8E1)] pb-6">
-        <div className="flex items-center justify-between text-xs text-[var(--sc-ink-2,#4B5060)]">
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border border-[var(--sc-line,#E8E8E1)] bg-[var(--sc-surface,#FFFFFF)]">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="font-mono">
-              Step {currentStep} of 2 · {currentStep === 1 ? "Your store" : "Pick a look"}
-            </span>
-          </div>
-        </div>
+      <div className="space-y-4 mb-8 border-b border-line pb-6">
+        <p className="font-mono text-xs text-ink-2">
+          Step {currentStep} of 2 · {currentStep === 1 ? "Your store" : "Pick a look"}
+        </p>
 
         {/* 2-Step Progress Indicator */}
         <div className="grid grid-cols-2 gap-2">
-          <div className={`h-1.5 rounded-full transition-colors ${currentStep >= 1 ? "bg-[var(--sc-ink,#111318)]" : "bg-[var(--sc-line,#E8E8E1)]"}`} />
-          <div className={`h-1.5 rounded-full transition-colors ${currentStep >= 2 ? "bg-[var(--sc-ink,#111318)]" : "bg-[var(--sc-line,#E8E8E1)]"}`} />
+          <div className={`h-1.5 rounded-full transition-colors ${currentStep >= 1 ? "bg-btn" : "bg-line"}`} />
+          <div className={`h-1.5 rounded-full transition-colors ${currentStep >= 2 ? "bg-btn" : "bg-line"}`} />
         </div>
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
             {currentStep === 1 ? "Your store" : "Pick a look"}
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--sc-ink-2,#4B5060)] mt-1">
+          <p className="text-xs sm:text-sm text-ink-2 mt-1">
             {currentStep === 1
               ? "Name your store and enter your Nepal contact and dispatch location."
-              : "Choose a visual theme preset for your storefront."}
+              : "Pick how your storefront looks. You can switch anytime."}
           </p>
         </div>
       </div>
@@ -453,33 +448,37 @@ function CreateStoreContent() {
                   </div>
                   <div className="flex items-center text-xs font-mono">
                     {slugChecking ? (
-                      <span className="text-[var(--sc-ink-3,#8B90A0)] text-[11px]">Checking availability...</span>
+                      <span className="text-ink-3 text-[11px]">Checking availability...</span>
                     ) : slugAvailable ? (
-                      <span className="text-emerald-700 font-medium text-[11px]">
-                        ✓ Available: shopcraft.me/s/{activeSlug}
+                      <span className="inline-flex items-center gap-1 text-paid-ink font-medium text-[11px]">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Available: shopcraft.me/s/{activeSlug}</span>
                       </span>
                     ) : slugError ? (
-                      <span className="text-red-700 font-medium text-[11px]">
-                        ✗ {slugError}
+                      <span className="inline-flex items-center gap-1 text-[var(--sc-danger)] font-medium text-[11px]">
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{slugError}</span>
                       </span>
                     ) : null}
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 p-2.5 rounded bg-[var(--sc-paper,#FAFAF7)] border border-[var(--sc-line,#E8E8E1)] text-xs font-mono">
-                  <span className="text-[var(--sc-ink-3,#8B90A0)]">URL:</span>
-                  <span className="font-semibold text-[var(--sc-ink,#111318)]">
+                <div className="flex items-center gap-2 p-2.5 rounded bg-paper-2 border border-line text-xs font-mono">
+                  <span className="text-ink-3">URL:</span>
+                  <span className="font-semibold text-ink">
                     shopcraft.me/s/{activeSlug}
                   </span>
                   {slugChecking ? (
-                    <span className="text-[var(--sc-ink-3,#8B90A0)] text-[11px] ml-auto">checking...</span>
+                    <span className="text-ink-3 text-[11px] ml-auto">checking...</span>
                   ) : slugAvailable ? (
-                    <span className="text-emerald-700 font-medium text-[11px] ml-auto">
-                      ✓ Available
+                    <span className="inline-flex items-center gap-1 text-paid-ink font-medium text-[11px] ml-auto">
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Available</span>
                     </span>
                   ) : slugError ? (
-                    <span className="text-red-700 font-medium text-[11px] ml-auto">
-                      ✗ {slugError}
+                    <span className="inline-flex items-center gap-1 text-[var(--sc-danger)] font-medium text-[11px] ml-auto">
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{slugError}</span>
                     </span>
                   ) : null}
                 </div>
@@ -661,12 +660,12 @@ function CreateStoreContent() {
       {/* SCREEN 2: Pick a look & Launch */}
       {currentStep === 2 && (
         <div className="space-y-6">
-          <div className="p-6 rounded-xl border border-[var(--sc-line,#E8E8E1)] bg-[var(--sc-surface,#FFFFFF)] space-y-4 shadow-xs">
+          <div className="p-6 rounded-xl border border-line bg-card space-y-4">
             <div>
-              <span className="block text-xs font-mono uppercase tracking-wider text-[var(--sc-ink-2,#4B5060)] mb-1 font-semibold">
-                Choose Visual Preset
+              <span className="block text-xs font-mono uppercase tracking-wider text-ink-2 mb-1 font-semibold">
+                Storefront look
               </span>
-              <p className="text-xs text-[var(--sc-ink-2,#4B5060)]">
+              <p className="text-xs text-ink-2">
                 You can add your logo, banner, and brand story later in Theme Settings.
               </p>
             </div>
@@ -843,11 +842,18 @@ function CreateStoreContent() {
                       </div>
                     </div>
 
-                    <div className="w-full pt-2 border-t border-[var(--sc-line,#E8E8E1)] flex items-center justify-between text-[11px] font-mono">
-                      <span className={selected ? "font-bold text-[var(--sc-ink,#111318)]" : "text-[var(--sc-ink-3,#8B90A0)]"}>
-                        {selected ? "✓ Selected template" : "Choose template"}
+                    <div className="w-full pt-2 border-t border-line flex items-center justify-between text-[11px] font-mono">
+                      <span className={selected ? "inline-flex items-center gap-1 font-bold text-ink" : "text-ink-3"}>
+                        {selected ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Selected look</span>
+                          </>
+                        ) : (
+                          "Choose look"
+                        )}
                       </span>
-                      <span className="text-[10px] text-[var(--sc-ink-3,#8B90A0)]">
+                      <span className="text-[10px] text-ink-3">
                         {theme.structural.productCardAspect} cards
                       </span>
                     </div>
@@ -862,7 +868,7 @@ function CreateStoreContent() {
               type="button"
               onClick={() => setCurrentStep(1)}
               disabled={submitting}
-              className="h-12 px-5 rounded-xl border border-[var(--sc-line,#E8E8E1)] bg-[var(--sc-surface,#FFFFFF)] text-xs font-semibold text-[var(--sc-ink,#111318)] hover:bg-[var(--sc-paper,#FAFAF7)] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="h-12 px-5 rounded-xl border border-line bg-card text-xs font-semibold text-ink hover:bg-paper-2 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
@@ -871,16 +877,16 @@ function CreateStoreContent() {
               type="button"
               onClick={handleLaunchStore}
               disabled={submitting}
-              className="flex-1 h-12 flex items-center justify-center gap-2 font-semibold rounded-xl bg-[var(--sc-ink,#111318)] text-[var(--sc-paper,#FAFAF7)] hover:opacity-90 disabled:opacity-50 transition-opacity text-sm shadow-xs cursor-pointer"
+              className="flex-1 h-12 flex items-center justify-center gap-2 font-semibold rounded-xl bg-btn hover:bg-btn-hover text-btn-ink disabled:opacity-50 transition-colors text-sm cursor-pointer"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                  <span>Provisioning store on Neon PostgreSQL...</span>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Creating your store...</span>
                 </>
               ) : (
                 <>
-                  <span>Launch Store on ShopCraft</span>
+                  <span>Create my store</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

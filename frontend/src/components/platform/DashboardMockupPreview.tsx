@@ -52,16 +52,11 @@ export function DashboardMockupPreview() {
           </p>
         </PlatformReveal>
 
-        <PlatformReveal delayMs={90} className="relative max-w-[1080px] mx-auto mt-12 sm:mt-16">
-          <div className="rounded-[24px] sm:rounded-[28px] bg-card border border-line p-2.5 sm:p-4 shadow-sm">
-            <div className="rounded-[16px] sm:rounded-[18px] overflow-hidden border border-line bg-paper-2">
-              <div className="flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 border-b border-line bg-card/80">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-line-strong" />
-                </div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-2 border border-line px-3 py-1 font-mono text-[10.5px] text-ink-2 truncate max-w-[320px]">
+        <PlatformReveal delayMs={60} className="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-[1.55fr_0.95fr] gap-6 items-start max-w-[1120px] mx-auto">
+          <div className="rounded-2xl bg-card border border-line p-2.5 sm:p-3.5 shadow-sm">
+            <div className="rounded-xl overflow-hidden border border-line bg-paper-2">
+              <div className="flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 border-b border-line bg-card">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-2 border border-line px-3 py-1 font-mono text-[10.5px] text-ink-2 truncate max-w-[340px]">
                   <Lock className="w-3 h-3 text-accent shrink-0" />
                   <span className="truncate">shopcraft.me/merchant/himalayan-roasters/orders</span>
                 </div>
@@ -69,7 +64,7 @@ export function DashboardMockupPreview() {
                   Orders
                 </span>
               </div>
-              <div className="relative aspect-[16/9.6] sm:aspect-[16/8.8] bg-paper-2">
+              <div className="relative aspect-[16/10] bg-paper-2">
                 <Image
                   src="/images/merchant-orders-real.png"
                   alt="ShopCraft merchant orders fulfillment table showing sample order #HR-2026-0001 paid via Khalti"
@@ -77,14 +72,14 @@ export function DashboardMockupPreview() {
                   height={1600}
                   loading="eager"
                   decoding="sync"
-                  sizes="(max-width: 1080px) 100vw, 1080px"
+                  sizes="(max-width: 1080px) 100vw, 720px"
                   className="w-full h-full object-cover object-top block"
                 />
               </div>
             </div>
           </div>
 
-          <div className="mt-4 lg:mt-0 lg:absolute lg:right-8 lg:-bottom-10 w-full lg:w-[340px] rounded-2xl bg-card text-ink p-5 border border-line-strong shadow-xl transition-transform duration-300 hover:-translate-y-1">
+          <div className="w-full rounded-2xl bg-card text-ink p-5 sm:p-6 border border-line-strong shadow-sm">
             <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase text-ink-3">
               <span>Packing slip</span>
               <div className="flex items-center gap-1">
@@ -168,7 +163,7 @@ export function DashboardMockupPreview() {
           </div>
         </PlatformReveal>
 
-        <p className="mt-6 lg:mt-16 text-center text-[13px] text-ink-3">
+        <p className="mt-6 text-center text-[13px] text-ink-3">
           Screenshot of the live merchant console. Switch between Khalti &amp; COD packing slips.
         </p>
       </div>

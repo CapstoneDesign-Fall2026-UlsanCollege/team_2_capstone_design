@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Printer, X, Check, AlertTriangle } from "lucide-react";
+import { Printer, X, Check, AlertTriangle, MapPin, Phone } from "lucide-react";
 import { formatNpr, formatOrderNumber, OrderDetail } from "@/lib/api";
 import { packingSlipPaymentView } from "@/lib/merchant-status";
 
@@ -21,8 +21,6 @@ export function PackingSlipModal({
   open,
   onOpenChange,
 }: PackingSlipModalProps) {
-  const slipRef = useRef<HTMLDivElement>(null);
-
   if (!order) return null;
 
   const slipPayment = packingSlipPaymentView(order);
@@ -46,7 +44,7 @@ export function PackingSlipModal({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity print:hidden" />
-        <Dialog.Content className="fixed inset-x-4 top-[5%] sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-50 w-full max-w-xl max-h-[90vh] flex flex-col bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden print:static print:inset-auto print:translate-x-0 print:border-none print:shadow-none print:max-w-none print:w-full print:p-0">
+        <Dialog.Content className="fixed inset-x-4 top-[5%] sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-50 w-full max-w-xl max-h-[90vh] flex flex-col bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl shadow-sm overflow-hidden print:static print:inset-auto print:translate-x-0 print:border-none print:shadow-none print:max-w-none print:w-full print:p-0">
           {/* Non-printed Modal Header */}
           <div className="p-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--muted)]/40 print:hidden">
             <div className="flex items-center gap-2">
@@ -152,15 +150,17 @@ export function PackingSlipModal({
                     {order.shipping_address_snapshot?.province}
                   </p>
                   {order.shipping_address_snapshot?.street_landmark && (
-                    <p className="font-mono text-zinc-900 font-semibold pt-0.5">
-                      📍 Landmark: {order.shipping_address_snapshot.street_landmark}
+                    <p className="font-mono text-zinc-900 font-semibold pt-0.5 inline-flex items-center gap-1">
+                      <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>Landmark: {order.shipping_address_snapshot.street_landmark}</span>
                     </p>
                   )}
                 </div>
 
                 <div className="text-right space-y-0.5 shrink-0">
-                  <p className="text-sm font-mono font-extrabold text-zinc-900">
-                    📞 {phone}
+                  <p className="text-sm font-mono font-extrabold text-zinc-900 inline-flex items-center justify-end gap-1">
+                    <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{phone}</span>
                   </p>
                   {order.customer_email && (
                     <p className="text-[11px] font-mono text-zinc-500">

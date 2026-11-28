@@ -29,65 +29,39 @@ export function PlatformNav() {
   const [hasStores, setHasStores] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
   const lastActiveRef = useRef<string>("");
-  const progressRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const { theme, toggleTheme } = usePlatformTheme();
 
   useEffect(() => {
     if (pathname !== "/") return;
 
-    let rafId = 0;
-    const syncScroll = () => {
-      rafId = 0;
-      const doc = document.documentElement;
-      const maxScroll = doc.scrollHeight - window.innerHeight;
-      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-      if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
-      }
+    const sectionEls = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (sectionEls.length === 0 || typeof IntersectionObserver === "undefined") return;
 
-      if (window.scrollY < 220) {
-        if (lastActiveRef.current !== "") {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+        if (visible.length > 0) {
+          const nextId = visible[0].target.id;
+          if (lastActiveRef.current !== nextId) {
+            lastActiveRef.current = nextId;
+            setActiveId(nextId);
+          }
+        } else if (window.scrollY < 220 && lastActiveRef.current !== "") {
           lastActiveRef.current = "";
           setActiveId("");
         }
-        return;
-      }
+      },
+      { rootMargin: "-18% 0px -65% 0px", threshold: 0 }
+    );
 
-      const sectionEls = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-        (el): el is HTMLElement => Boolean(el)
-      );
-      if (sectionEls.length === 0) return;
-
-      const triggerY = Math.min(220, window.innerHeight * 0.34);
-      let nextActive = "";
-      for (const el of sectionEls) {
-        if (el.getBoundingClientRect().top <= triggerY) {
-          nextActive = el.id;
-        }
-      }
-      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 24) {
-        nextActive = sectionEls[sectionEls.length - 1].id;
-      }
-      if (lastActiveRef.current !== nextActive) {
-        lastActiveRef.current = nextActive;
-        setActiveId(nextActive);
-      }
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(syncScroll);
-    };
-
-    syncScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
+    sectionEls.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, [pathname]);
 
   useEffect(() => {
@@ -131,7 +105,7 @@ export function PlatformNav() {
     : "Create my store";
 
   return (
-    <header className="sticky top-0 left-0 right-0 z-50 bg-paper/85 backdrop-blur-xl border-b border-line">
+    <header className="sticky top-0 left-0 right-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-line">
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7 h-16 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-4">
         {/* Left: Brand logo */}
         <Link
@@ -291,14 +265,6 @@ export function PlatformNav() {
         </div>
       )}
 
-      {pathname === "/" && (
-        <div
-          aria-hidden="true"
-          ref={progressRef}
-          style={{ transform: "scaleX(0)" }}
-          className="h-[2px] w-full bg-accent origin-left will-change-transform"
-        />
-      )}
     </header>
   );
 }

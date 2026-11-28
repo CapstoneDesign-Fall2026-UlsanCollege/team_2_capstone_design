@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
 import {
   createDeliveryAddress,
   updateDeliveryAddress,
@@ -274,9 +275,9 @@ function AddressForm({ initialAddress, onSaved, onClose }: AddressFormProps) {
         </div>
         <Dialog.Close
           aria-label="Close dialog"
-          className="rounded-md p-1.5 text-[var(--sc-ink-3,#8B90A0)] hover:text-[var(--sc-ink,#111318)] hover:bg-[var(--sc-paper,#FAFAF7)] transition-colors"
+          className="rounded-md p-1.5 text-[var(--sc-ink-3,#8B90A0)] hover:text-[var(--sc-ink,#111318)] hover:bg-[var(--sc-paper,#FAFAF7)] transition-colors cursor-pointer"
         >
-          ✕
+          <X className="w-4 h-4" aria-hidden="true" />
         </Dialog.Close>
       </div>
 

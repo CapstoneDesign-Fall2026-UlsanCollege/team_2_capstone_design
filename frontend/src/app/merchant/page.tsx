@@ -99,19 +99,19 @@ export default function MerchantIndexRedirectPage() {
   // Multiple stores: store picker UI
   if (userStores && userStores.length > 1) {
     return (
-      <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md p-6 sm:p-8 rounded-xl border border-zinc-800 bg-zinc-900/90 space-y-5 shadow-2xl">
+      <div className="console min-h-dvh bg-[var(--canvas)] text-[var(--ink)] flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-md p-6 sm:p-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-5">
           {notice && (
-            <div className="flex items-center gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-200">
-              <AlertTriangle className="size-4 shrink-0 text-amber-400" />
+            <div className="flex items-center gap-2.5 rounded-lg border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-3 text-xs text-[var(--status-warning-fg)]">
+              <AlertTriangle className="size-4 shrink-0" />
               <span>{notice}</span>
             </div>
           )}
 
           <div className="text-center space-y-1">
-            <h1 className="text-base font-semibold text-zinc-100">Select a Store</h1>
-            <p className="text-xs text-zinc-400">
-              You belong to multiple merchant workspaces. Choose which store to open:
+            <h1 className="text-base font-semibold text-[var(--ink)]">Select a Store</h1>
+            <p className="text-xs text-[var(--ink-2)]">
+              Choose which merchant workspace to open:
             </p>
           </div>
 
@@ -120,18 +120,18 @@ export default function MerchantIndexRedirectPage() {
               <Link
                 key={st.slug}
                 href={`/merchant/${encodeURIComponent(st.slug)}`}
-                className="flex items-center justify-between p-3 rounded-lg border border-zinc-800 bg-zinc-950/60 hover:bg-zinc-800/60 hover:border-zinc-700 transition-colors"
+                className="flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--canvas)] hover:bg-[var(--nav-active)] transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 text-xs font-semibold text-zinc-100">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--ink)]">
                     {st.name.slice(0, 1).toUpperCase()}
                   </span>
                   <div className="min-w-0 text-left">
-                    <p className="truncate text-xs font-medium text-zinc-100">{st.name}</p>
-                    <p className="text-[11px] text-zinc-400 font-mono">/s/{st.slug}</p>
+                    <p className="truncate text-xs font-medium text-[var(--ink)]">{st.name}</p>
+                    <p className="text-[11px] text-[var(--ink-2)]">/s/{st.slug}</p>
                   </div>
                 </div>
-                <span className="text-[10px] uppercase font-semibold tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                <span className="text-[10px] uppercase font-semibold tracking-wider text-[var(--status-success-fg)] bg-[var(--status-success-bg)] px-2 py-0.5 rounded border border-[var(--status-success-border)]">
                   {st.role}
                 </span>
               </Link>
@@ -141,7 +141,7 @@ export default function MerchantIndexRedirectPage() {
           <div className="pt-2 space-y-2">
             <Link
               href="/merchant/new"
-              className="w-full h-10 rounded-lg border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800/60 text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+              className="w-full h-10 rounded-lg border border-[var(--border)] text-[var(--ink)] hover:bg-[var(--nav-active)] text-xs font-medium flex items-center justify-center gap-2 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create another store</span>
@@ -151,7 +151,7 @@ export default function MerchantIndexRedirectPage() {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="w-full h-10 rounded-lg text-zinc-400 hover:text-zinc-200 text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-10 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink)] text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{signingOut ? "Signing out..." : "Sign out & switch account"}</span>
@@ -165,23 +165,23 @@ export default function MerchantIndexRedirectPage() {
   // 0 stores or Load Error
   if (noAccessEmail !== null || loadError) {
     return (
-      <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md p-8 rounded-xl border border-zinc-800 bg-zinc-900/90 text-center space-y-5 shadow-2xl">
+      <div className="console min-h-dvh bg-[var(--canvas)] text-[var(--ink)] flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-md p-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-center space-y-5">
           {notice && (
-            <div className="flex items-center gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-200 text-left">
-              <AlertTriangle className="size-4 shrink-0 text-amber-400" />
+            <div className="flex items-center gap-2.5 rounded-lg border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-3 text-xs text-[var(--status-warning-fg)] text-left">
+              <AlertTriangle className="size-4 shrink-0" />
               <span>{notice}</span>
             </div>
           )}
 
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 mx-auto flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] text-[var(--status-warning-fg)] mx-auto flex items-center justify-center">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-base font-semibold text-zinc-100">
+            <h1 className="text-base font-semibold text-[var(--ink)]">
               {loadError ? "Workspace Unavailable" : "No Merchant Store Access"}
             </h1>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <p className="text-xs text-[var(--ink-2)] leading-relaxed">
               {loadError
                 ? loadError
                 : `Your signed-in account${
@@ -194,10 +194,10 @@ export default function MerchantIndexRedirectPage() {
             {noAccessEmail !== null && (
               <Link
                 href="/merchant/new"
-                className="w-full h-11 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors shadow-md"
+                className="w-full h-11 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
               >
                 <Store className="w-4 h-4" />
-                <span>Create your shop →</span>
+                <span>Create your shop</span>
               </Link>
             )}
 
@@ -205,7 +205,7 @@ export default function MerchantIndexRedirectPage() {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="w-full h-11 rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white disabled:opacity-50 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full h-11 rounded-lg border border-[var(--border)] bg-[var(--canvas)] text-[var(--ink)] hover:bg-[var(--nav-active)] disabled:opacity-50 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>{signingOut ? "Signing out..." : "Sign out & switch account"}</span>
@@ -213,7 +213,7 @@ export default function MerchantIndexRedirectPage() {
 
             <Link
               href="/"
-              className="w-full h-10 rounded-lg border border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 text-xs font-medium flex items-center justify-center transition-colors"
+              className="w-full h-10 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink)] text-xs font-medium flex items-center justify-center transition-colors"
             >
               Return to ShopCraft Home
             </Link>
@@ -225,15 +225,15 @@ export default function MerchantIndexRedirectPage() {
 
   // Loading spinner
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm p-8 rounded-xl border border-zinc-800 bg-zinc-900/80 backdrop-blur-md text-center space-y-4 shadow-2xl">
-        <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center">
+    <div className="console min-h-dvh bg-[var(--canvas)] text-[var(--ink)] flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-sm p-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-[var(--canvas)] border border-[var(--border)] text-[var(--ink)] mx-auto flex items-center justify-center">
           <Store className="w-6 h-6" />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-base font-semibold text-zinc-100">ShopCraft Merchant Console</h2>
-          <p className="text-xs text-zinc-400 font-mono flex items-center justify-center gap-2">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+          <h2 className="text-base font-semibold text-[var(--ink)]">ShopCraft Merchant Console</h2>
+          <p className="text-xs text-[var(--ink-2)] flex items-center justify-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--ink)]" />
             <span>{statusMessage}</span>
           </p>
         </div>

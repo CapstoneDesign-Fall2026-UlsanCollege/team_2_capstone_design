@@ -95,8 +95,8 @@ export function CapabilityMatrix() {
         <div className="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-5">
           {/* Card 1: Interactive Province, district and ward */}
           <PlatformReveal
-            delayMs={40}
-            className="rounded-3xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-transform duration-300 hover:-translate-y-1"
+            delayMs={0}
+            className="rounded-2xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-colors hover:border-line-strong"
           >
             <div>
               <h3 className="font-display font-semibold tracking-[-0.04em] text-[26px] sm:text-[32px] leading-tight text-ink">
@@ -189,8 +189,8 @@ export function CapabilityMatrix() {
 
           {/* Card 2: Interactive Khalti, or cash on delivery */}
           <PlatformReveal
-            delayMs={100}
-            className="rounded-3xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-transform duration-300 hover:-translate-y-1"
+            delayMs={40}
+            className="rounded-2xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-colors hover:border-line-strong"
           >
             <div>
               <h3 className="font-display font-semibold tracking-[-0.04em] text-[26px] sm:text-[32px] leading-tight text-ink">
@@ -238,8 +238,8 @@ export function CapabilityMatrix() {
 
           {/* Card 3: Interactive Priced in rupees */}
           <PlatformReveal
-            delayMs={160}
-            className="rounded-3xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-transform duration-300 hover:-translate-y-1"
+            delayMs={60}
+            className="rounded-2xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-colors hover:border-line-strong"
           >
             <div>
               <h3 className="font-display font-semibold tracking-[-0.04em] text-[26px] sm:text-[32px] leading-tight text-ink">
@@ -286,8 +286,8 @@ export function CapabilityMatrix() {
 
           {/* Card 4: Interactive Packing slip for every order */}
           <PlatformReveal
-            delayMs={220}
-            className="rounded-3xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-transform duration-300 hover:-translate-y-1"
+            delayMs={80}
+            className="rounded-2xl bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-7 transition-colors hover:border-line-strong"
           >
             <div>
               <h3 className="font-display font-semibold tracking-[-0.04em] text-[26px] sm:text-[32px] leading-tight text-ink">

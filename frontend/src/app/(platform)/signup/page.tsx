@@ -92,8 +92,8 @@ function SignupContent() {
           <ShopCraftMark className="w-7 h-7" />
         </div>
         <div>
-          <span className="text-xs font-mono font-semibold tracking-widest uppercase text-ink-3">
-            ShopCraft Store Setup
+          <span className="text-xs font-medium text-ink-2">
+            New store
           </span>
         </div>
       </div>
@@ -123,7 +123,7 @@ function SignupContent() {
               href={destination}
               className="w-full min-h-[48px] rounded-lg bg-btn hover:bg-btn-hover text-btn-ink text-xs font-bold font-mono transition-colors flex items-center justify-center gap-2"
             >
-              <span>Launch Store Setup Wizard</span>
+              <span>Continue to store setup</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -180,11 +180,9 @@ function SignupContent() {
             }}
             footerContent={
               <div className="space-y-3">
-                <div className="flex items-center justify-center gap-4 text-[11px] font-mono text-ink-3">
-                  <span>✓ Free in beta</span>
-                  <span>✓ No card needed</span>
-                  <span>✓ Khalti &amp; COD</span>
-                </div>
+                <p className="text-[11px] font-mono text-ink-3">
+                  Free in beta · No card needed · Khalti &amp; COD
+                </p>
                 <p className="text-ink-2 pt-1">
                   Already have a ShopCraft account?{" "}
                   <Link

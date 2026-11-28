@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { WifiOff, Coffee, ArrowLeft, RefreshCw } from "lucide-react";
+import { WifiOff, ArrowLeft, RefreshCw } from "lucide-react";
 
 export default function OfflinePage() {
   const handleReload = () => {
@@ -9,51 +9,39 @@ export default function OfflinePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2EB] flex flex-col items-center justify-center p-6 font-sans text-center">
-      <div className="w-full max-w-md bg-white border border-[#E6DEC8] p-10 md:p-12 shadow-md">
-        
-        <div className="w-16 h-16 bg-[#FAF5F2] rounded-full flex items-center justify-center mx-auto mb-6 text-[#A3432A]">
-          <WifiOff size={32} />
+    <div className="min-h-dvh bg-paper text-ink flex flex-col items-center justify-center p-6 font-sans text-center">
+      <div className="w-full max-w-md rounded-2xl bg-card border border-line p-8 sm:p-10 space-y-6">
+        <div className="w-12 h-12 bg-paper-2 border border-line rounded-full flex items-center justify-center mx-auto text-ink-2">
+          <WifiOff className="w-5 h-5" aria-hidden="true" />
         </div>
 
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#A3432A] bg-[#FAF5F2] px-3 py-1 rounded-full border border-[#E6DEC8]">
-          PWA Offline Resilience
-        </span>
-
-        <h1 className="text-3xl font-serif font-bold text-[#1A1512] mt-4 mb-3">
-          You are currently offline
-        </h1>
-
-        <p className="text-xs text-[#5C5042] leading-relaxed mb-6">
-          Your internet connection was lost. Reconnect to browse the catalog and place orders.
-        </p>
-
-        <div className="p-4 bg-[#FAF8F5] border border-[#E6DEC8] text-xs text-left mb-8 space-y-2">
-          <p className="font-bold text-[#1A1512] flex items-center gap-1.5">
-            <Coffee size={14} className="text-[#A3432A]" /> Himalayan Roast Data Cached:
+        <div className="space-y-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            You&apos;re offline
+          </h1>
+          <p className="text-sm text-ink-2 leading-relaxed">
+            Your internet connection dropped. Reconnect to browse stores and place orders.
           </p>
-          <ul className="text-[#5C5042] text-xs font-mono list-disc list-inside space-y-1">
-            <li>Gulmi Reserve, Ilam Gold & Nuwakot profiles</li>
-            <li>Stored delivery address & past invoice receipts</li>
-          </ul>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5 pt-1">
           <button
+            type="button"
             onClick={handleReload}
-            className="w-full inline-flex items-center justify-center gap-2 bg-[#1A1512] text-white py-3.5 text-xs uppercase tracking-widest font-bold hover:bg-[#2C2420] transition-colors"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-btn hover:bg-btn-hover text-btn-ink text-sm font-semibold transition-colors cursor-pointer"
           >
-            <RefreshCw size={14} /> Try Reconnecting
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            <span>Try again</span>
           </button>
-          
+
           <Link
             href="/"
-            className="w-full inline-flex items-center justify-center gap-1.5 py-3 text-xs uppercase tracking-widest font-bold text-[#8A7966] hover:text-[#1A1512] transition-colors"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full border border-line text-sm font-medium text-ink-2 hover:text-ink hover:bg-paper-2 transition-colors"
           >
-            <ArrowLeft size={14} /> View Cached Home
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to home</span>
           </Link>
         </div>
-
       </div>
     </div>
   );

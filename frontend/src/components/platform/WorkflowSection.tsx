@@ -82,7 +82,7 @@ export function WorkflowSection() {
           </ol>
 
           <PlatformReveal delayMs={120}>
-            <div className="rounded-3xl bg-card border border-line p-5 sm:p-6 min-h-[360px] flex flex-col justify-between shadow-sm">
+            <div className="rounded-2xl bg-card border border-line p-5 sm:p-6 min-h-[360px] flex flex-col justify-between shadow-sm">
               <div className="flex items-center justify-between gap-2 pb-4 border-b border-line">
                 <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">
                   {PLATFORM_STEPS[activeStep]?.label} · Live preview

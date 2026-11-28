@@ -11,28 +11,28 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#0d0d0e] text-zinc-900 dark:text-zinc-100 font-sans">
+    <div className="min-h-screen bg-paper text-ink font-sans">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-mono text-ink-3 hover:text-ink transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to ShopCraft</span>
         </Link>
 
         <header className="space-y-4">
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-ink">
             About ShopCraft
           </h1>
-          <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className="text-base sm:text-lg text-ink-2 leading-relaxed">
             ShopCraft is a capstone project built for Nepali sellers who want a simple online store without international cards or complex setup.
           </p>
         </header>
 
-        <div className="space-y-6 text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed border-t border-zinc-200 dark:border-white/10 pt-8">
+        <div className="space-y-6 text-sm sm:text-base text-ink-2 leading-relaxed border-t border-line pt-8">
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-ink">
               Why we built it
             </h2>
             <p>
@@ -41,16 +41,16 @@ export default function AboutPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-ink">
               What works right now
             </h2>
             <p>
-              You can create a store at <code className="font-mono text-xs bg-zinc-100 dark:bg-white/10 px-1.5 py-0.5 rounded">shopcraft.me/s/your-name</code>, pick one of four themes, add products with variants in NPR, accept Khalti or cash on delivery, and print a packing slip for each order.
+              You can create a store at <code className="font-mono text-xs bg-paper-2 border border-line px-1.5 py-0.5 rounded text-ink">shopcraft.me/s/your-name</code>, pick one of four themes, add products with variants in NPR, accept Khalti or cash on delivery, and print a packing slip for each order.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-ink">
               Beta status
             </h2>
             <p>
@@ -62,7 +62,7 @@ export default function AboutPage() {
         <div className="pt-4">
           <Link
             href="/signup?next=/merchant/new"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-sm font-bold hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-btn hover:bg-btn-hover text-btn-ink text-sm font-semibold transition-colors"
           >
             <span>Create my store</span>
             <ArrowRight className="w-4 h-4" />

@@ -4,12 +4,12 @@ import React, { useState, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Upload,
-
   Link as LinkIcon,
-  Sparkles,
+  Images,
   Trash2,
   Loader2,
   Check,
+  X,
 } from "lucide-react";
 import {
   apiFetch,
@@ -264,15 +264,16 @@ function ProductForm({
               {isEditing ? "Edit Product" : "New Catalog Product"}
             </h2>
             <p className="text-xs text-[var(--muted-foreground)]">
-              {isEditing ? `Modifying #${product?.id}` : "Add an offering to your store catalog"}
+              {isEditing ? `Modifying #${product?.id}` : "Add a product to your catalog"}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-xs font-mono px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+            aria-label="Close product dialog"
+            className="text-xs font-mono p-1.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
           >
-            ✕
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -451,7 +452,7 @@ function ProductForm({
                       : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Images className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Presets</span>
                 </button>
 
@@ -609,9 +610,10 @@ function ProductForm({
                   <button
                     type="button"
                     onClick={() => handleRemoveAttribute(idx)}
-                    className="hover:text-[var(--destructive)] text-[10px] cursor-pointer"
+                    aria-label={`Remove ${attr.key}`}
+                    className="hover:text-[var(--destructive)] cursor-pointer inline-flex items-center"
                   >
-                    ✕
+                    <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
               ))

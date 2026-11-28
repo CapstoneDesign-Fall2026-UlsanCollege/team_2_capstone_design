@@ -32,7 +32,7 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
   return (
     <section
       id="looks"
-      className="relative z-20 -mt-7 rounded-t-[28px] pt-16 sm:pt-24 pb-20 sm:pb-32 bg-paper border-t border-line scroll-mt-16 overflow-x-clip"
+      className="relative z-20 -mt-7 rounded-t-[28px] pt-16 sm:pt-20 pb-20 sm:pb-32 bg-paper border-t border-line scroll-mt-16 overflow-x-clip"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
         <PlatformReveal className="max-w-[820px] mx-auto text-center">
@@ -56,36 +56,33 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
             const href = `/signup?next=${encodeURIComponent(nextWizard)}`;
             const isOutline = theme.preview.outlineCtaInShowcase;
             const isActive = activeIdx === idx;
+            const mediaRadius = theme.radius.card === "0px" ? "0px" : theme.radius.control;
 
             return (
               <motion.div
                 key={theme.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{
-                  duration: 0.48,
-                  delay: reduceMotion ? 0 : idx * 0.06,
+                  duration: 0.35,
+                  delay: reduceMotion ? 0 : idx * 0.04,
                   ease: EASE_APPLE,
                 }}
-                whileHover={
-                  reduceMotion
-                    ? undefined
-                    : { y: -6, transition: { type: "spring", stiffness: 380, damping: 28 } }
-                }
                 onMouseEnter={() => setActiveIdx(idx)}
                 onFocus={() => setActiveIdx(idx)}
                 className="w-[74%] shrink-0 snap-start sm:w-auto flex flex-col"
               >
                 <div
                   data-look-card={theme.id}
-                  className={`group flex-1 rounded-[22px] p-5 border flex flex-col justify-between transition-shadow duration-300 ${
-                    isActive ? "ring-1 ring-accent/40 shadow-lg" : "ring-1 ring-transparent"
+                  className={`group flex-1 p-5 border flex flex-col justify-between transition-colors duration-200 ${
+                    isActive ? "ring-1 ring-accent" : "ring-1 ring-transparent"
                   }`}
                   style={{
                     backgroundColor: theme.tokens.canvas,
                     color: theme.tokens.ink,
                     borderColor: theme.tokens.borderSubtle,
+                    borderRadius: theme.radius.card,
                     fontFamily: theme.fontPairing.uiCssStack,
                   }}
                 >
@@ -98,10 +95,11 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
                         {displayStoreName}
                       </span>
                       <span
-                        className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full shrink-0"
+                        className="text-[10px] font-semibold px-2.5 py-0.5 shrink-0"
                         style={{
                           backgroundColor: theme.tokens.primary,
                           color: theme.tokens.primaryForeground,
+                          borderRadius: theme.radius.control,
                         }}
                       >
                         Bag (1)
@@ -109,9 +107,10 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
                     </div>
 
                     <div
-                      className="my-4 rounded-[14px] overflow-hidden aspect-[1/0.88]"
+                      className="my-4 overflow-hidden aspect-[1/0.88]"
                       style={{
                         backgroundColor: theme.preview.photoBackdropHex,
+                        borderRadius: mediaRadius,
                       }}
                     >
                       <Image
@@ -120,7 +119,7 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
                         width={800}
                         height={600}
                         sizes="(max-width: 640px) 74vw, (max-width: 1024px) 48vw, 270px"
-                        className="w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                        className="w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                     </div>
 
@@ -148,18 +147,20 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
                     <Link
                       href={href}
                       data-look-cta={theme.id}
-                      className="w-full min-h-[44px] px-4 rounded-full inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold border transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+                      className="w-full min-h-[44px] px-4 inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold border transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
                       style={
                         isOutline
                           ? {
                               backgroundColor: "transparent",
                               color: theme.tokens.ink,
                               borderColor: theme.tokens.ink,
+                              borderRadius: theme.radius.control,
                             }
                           : {
                               backgroundColor: theme.tokens.primary,
                               color: theme.tokens.primaryForeground,
                               borderColor: theme.tokens.primary,
+                              borderRadius: theme.radius.control,
                             }
                       }
                     >

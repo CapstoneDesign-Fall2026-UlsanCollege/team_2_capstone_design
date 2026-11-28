@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
 import { 
   ArrowLeft, MapPin, Coffee, Star, Droplets, Mountain, 
@@ -95,22 +96,22 @@ function OriginsContent() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-6">
         <Link 
           href="/" 
-          className="inline-flex items-center gap-2 text-[#5C5042] hover:text-[#1A1512] transition-colors mb-6 font-mono text-xs uppercase tracking-widest font-bold"
+          className="inline-flex items-center gap-2 text-[#5C5042] hover:text-[#1A1512] transition-colors mb-6 font-mono text-xs font-semibold"
         >
-          <ArrowLeft size={15} /> Back to Storefront
+          <ArrowLeft size={15} /> Back to ShopCraft
         </Link>
         
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-4 border-b border-[#1A1512]/15">
           <div>
-            <span className="font-mono text-xs uppercase tracking-[0.2em] font-bold text-[#A3432A] block mb-2">
-              HIMALAYAN ORIGIN SPECIFICATIONS // TECHNICAL DOSSIER
+            <span className="font-mono text-xs uppercase tracking-wider font-semibold text-[#A3432A] block mb-2">
+              Nepal single-origin lots
             </span>
             <h1 className="text-3xl md:text-5xl font-serif font-bold text-[#1A1512] tracking-tight">
-              Single-Origin Terroirs
+              Single-Origin Lots
             </h1>
           </div>
           <p className="text-[#5C5042] text-xs md:text-sm max-w-md leading-relaxed font-sans">
-            Directly sourced micro-lots from Nepal&apos;s extreme altitude slopes. Explore cupping lab scores, diurnal terroir stress, and living wages below.
+            Micro-lots grown across Gulmi, Ilam, and Nuwakot. View elevation notes, cupping scores, farmer pay, and weekly roast days.
           </p>
         </div>
 
@@ -212,14 +213,13 @@ function OriginsContent() {
         {activeSection !== "all" && activeSection !== "catalog" && (
           <div className="mb-6 p-4 rounded-xl bg-white border border-[#E6DEC8] flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-[#A3432A] animate-pulse" />
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1512]">
-                Focus Standard:{" "}
+              <span className="font-mono text-xs font-semibold text-[#1A1512]">
+                Viewing:{" "}
                 <span className="text-[#A3432A]">
-                  {activeSection === "terroir" && "Pillar 01 // 2,000M+ Mist-Grown Altitude Terroir"}
-                  {activeSection === "sca-quality" && "Pillar 02 // 84+ SCA Cupping Lab Protocol"}
-                  {activeSection === "farmer-impact" && "Pillar 03 // 100% Farmer-Direct (+40% Living Wages)"}
-                  {activeSection === "roast-schedule" && "Pillar 04 // 48-Hour Roast-to-Door Degassing Window"}
+                  {activeSection === "terroir" && "Altitude & climate (2,000m+)"}
+                  {activeSection === "sca-quality" && "Cupping scores (84+ SCA)"}
+                  {activeSection === "farmer-impact" && "Direct farmer pay (+40% above market)"}
+                  {activeSection === "roast-schedule" && "Roast schedule (48-hour dispatch)"}
                 </span>
               </span>
             </div>
@@ -241,15 +241,15 @@ function OriginsContent() {
             <div id="origins-catalog" className="space-y-8">
               <div className="flex items-center justify-between border-b border-[#1A1512]/15 pb-4">
                 <div>
-                  <span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#A3432A]">
-                    HARVEST CATALOGUE // CURRENT LOT DISPATCH
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#A3432A]">
+                    Current harvest
                   </span>
                   <h2 className="text-2xl md:text-3xl font-serif font-bold text-[#1A1512] mt-0.5">
-                    Himalayan Micro-Lot Dossiers
+                    Seasonal Micro-Lots
                   </h2>
                 </div>
                 <span className="font-mono text-xs text-[#5C5042] font-semibold hidden sm:inline-block">
-                  Hand-sorted 3x • 100% High-Grown Arabica
+                  Hand-sorted · High-grown Arabica
                 </span>
               </div>
 
@@ -261,10 +261,12 @@ function OriginsContent() {
                   >
                     {/* Visual Media Panel */}
                     <div className="lg:w-2/5 relative min-h-[280px] lg:min-h-full">
-                      <img 
+                      <Image 
                         src={origin.img} 
                         alt={origin.name} 
-                        loading="lazy" 
+                        width={800}
+                        height={600}
+                        unoptimized
                         className="w-full h-full object-cover" 
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
@@ -279,7 +281,7 @@ function OriginsContent() {
                       </div>
 
                       <div className="absolute bottom-5 left-5 right-5 text-white">
-                        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-[#E58A1F] font-bold mb-1">
+                        <div className="flex items-center gap-1.5 font-mono text-xs text-[#E58A1F] font-semibold mb-1">
                           <MapPin size={13} /> {origin.region}
                         </div>
                         <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">{origin.name}</h3>
@@ -327,10 +329,10 @@ function OriginsContent() {
                           Dispatched within <strong className="text-[#1A1512]">48 hours of roast</strong>
                         </div>
                         <Link
-                          href={`/subscribe?origin=${origin.id}&name=${encodeURIComponent(origin.name)}`}
-                          className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A3432A] text-white font-mono text-xs uppercase tracking-widest font-bold hover:bg-[#8A3722] transition-colors shadow-xs active:scale-[0.99] cursor-pointer"
+                          href="/s/kora-coffee-tea"
+                          className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A3432A] text-white font-mono text-xs font-semibold hover:bg-[#8A3722] transition-colors cursor-pointer"
                         >
-                          <span>Calibrate {origin.name}</span>
+                          <span>Shop {origin.name}</span>
                           <ArrowRight size={14} />
                         </Link>
                       </div>
@@ -345,11 +347,11 @@ function OriginsContent() {
           {(activeSection === "terroir" || activeSection === "all") && (
             <div id="terroir" className="bg-white border border-[#E6DEC8] rounded-2xl p-6 md:p-10 shadow-xs space-y-8">
               <div className="max-w-4xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#FAF5EC] border border-[#E6DEC8] text-[#A3432A] font-mono text-xs font-bold uppercase tracking-wider mb-3">
-                  <Mountain size={13} /> Technical Pillar 01 // Elevation Stress
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#FAF5EC] border border-[#E6DEC8] text-[#A3432A] font-mono text-xs font-semibold mb-3">
+                  <Mountain size={13} /> Altitude &amp; climate
                 </div>
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1A1512] mb-3">
-                  2,000M+ Mist-Grown: The Extreme Altitude Terroir
+                  2,000m+ Mist-Grown Elevation
                 </h2>
                 <p className="text-[#5C5042] text-sm md:text-base leading-relaxed">
                   Nepal sits at the northernmost rim of the global coffee belt (28°N). Combined with the extreme elevation of Gulmi, Ilam, and Nuwakot (1,400m to 2,000m), coffee plants experience dramatic climatic stress that directly enhances bean cellular density and sucrose concentration.
@@ -385,8 +387,8 @@ function OriginsContent() {
 
               {/* Elevation Altitude Scale */}
               <div className="p-6 bg-[#1A1512] text-white rounded-xl border border-[#3E342F]">
-                <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#E58A1F] mb-4 flex items-center gap-2">
-                  <TrendingUp size={14} /> Elevation vs Flavor Profile Spectrum
+                <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#E58A1F] mb-4 flex items-center gap-2">
+                  <TrendingUp size={14} /> Elevation vs Flavor Profile
                 </h4>
                 <div className="space-y-4 font-mono text-xs">
                   <div>
@@ -438,11 +440,11 @@ function OriginsContent() {
           {(activeSection === "sca-quality" || activeSection === "all") && (
             <div id="sca-quality" className="bg-white border border-[#E6DEC8] rounded-2xl p-6 md:p-10 shadow-xs space-y-8">
               <div className="max-w-4xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#FAF5EC] border border-[#E6DEC8] text-[#A3432A] font-mono text-xs font-bold uppercase tracking-wider mb-3">
-                  <Award size={13} /> Technical Pillar 02 // Sensory Protocol
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#FAF5EC] border border-[#E6DEC8] text-[#A3432A] font-mono text-xs font-semibold mb-3">
+                  <Award size={13} /> Cupping scores
                 </div>
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1A1512] mb-3">
-                  84+ SCA Cup Score: Empirical Specialty Lab Protocol
+                  84+ SCA Cupping Lab
                 </h2>
                 <p className="text-[#5C5042] text-sm md:text-base leading-relaxed">
                   In specialty coffee, grade is an empirical, calibrated cupping test governed by the Specialty Coffee Association (SCA). Only the top 3% of Arabica beans globally score 84 points or higher.
@@ -553,21 +555,21 @@ function OriginsContent() {
           {(activeSection === "farmer-impact" || activeSection === "all") && (
             <div id="farmer-impact" className="bg-white border border-[#E6DEC8] rounded-2xl p-6 md:p-10 shadow-xs space-y-8">
               <div className="max-w-4xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#E7F3E8] border border-[#C3E4C6] text-[#2E6B34] font-mono text-xs font-bold uppercase tracking-wider mb-3">
-                  <ShieldCheck size={13} /> Technical Pillar 03 // Economic Parity
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#E7F3E8] border border-[#C3E4C6] text-[#2E6B34] font-mono text-xs font-semibold mb-3">
+                  <ShieldCheck size={13} /> Direct farmer pay
                 </div>
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#1A1512] mb-3">
-                  100% Farmer-Direct: Transparent Living Wages (+40% Above Market)
+                  100% Farmer-Direct: +40% Above Market
                 </h2>
                 <p className="text-[#5C5042] text-sm md:text-base leading-relaxed">
-                  In conventional coffee trading, an average of 4 middlemen siphon away profits before reaching the mountain farmer. BrewMellow contracts directly with mountain grower cooperatives in Western and Eastern Nepal.
+                  In conventional coffee trading, middlemen take most of the margin before it reaches the mountain farmer. Kora Coffee &amp; Tea contracts directly with mountain grower cooperatives in Western and Eastern Nepal.
                 </p>
               </div>
 
               {/* Pricing Model Comparison Table */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-mono text-xs">
                 <div className="p-6 rounded-xl bg-white border border-red-200">
-                  <span className="uppercase tracking-widest font-bold text-red-600 block mb-1">Global C-Price Commodity</span>
+                  <span className="uppercase tracking-wider font-bold text-red-600 block mb-1">Global C-Price Commodity</span>
                   <h3 className="text-xl font-serif font-bold text-[#1A1512] mb-2">NPR 320 - 380 / kg</h3>
                   <p className="text-xs text-[#5C5042] font-sans leading-relaxed mb-4">
                     Volatile exchange pricing. Middlemen take 65% margin; farmers cannot cover compost and labor costs.
@@ -578,7 +580,7 @@ function OriginsContent() {
                 </div>
 
                 <div className="p-6 rounded-xl bg-white border border-[#E6DEC8]">
-                  <span className="uppercase tracking-widest font-bold text-[#5C5042] block mb-1">Standard Fair Trade Floor</span>
+                  <span className="uppercase tracking-wider font-bold text-[#5C5042] block mb-1">Standard Fair Trade Floor</span>
                   <h3 className="text-xl font-serif font-bold text-[#1A1512] mb-2">NPR 450 - 520 / kg</h3>
                   <p className="text-xs text-[#5C5042] font-sans leading-relaxed mb-4">
                     Basic certifier floor price. Covers subsistence living, but lacks capital for drying domes or soil tests.
@@ -589,7 +591,7 @@ function OriginsContent() {
                 </div>
 
                 <div className="p-6 rounded-xl bg-[#FAF8F5] border-2 border-[#2E6B34]">
-                  <span className="uppercase tracking-widest font-bold text-[#2E6B34] block mb-1">BrewMellow Direct Trade</span>
+                  <span className="uppercase tracking-wider font-bold text-[#2E6B34] block mb-1">Direct Trade</span>
                   <h3 className="text-xl font-serif font-bold text-[#2E6B34] mb-2">NPR 680 - 750 / kg</h3>
                   <p className="text-xs text-[#5C5042] font-sans leading-relaxed mb-4">
                     Paid directly into cooperative accounts with zero broker cuts. Guarantees +40% to +50% above market minimums.
@@ -644,11 +646,11 @@ function OriginsContent() {
           {(activeSection === "roast-schedule" || activeSection === "all") && (
             <div id="roast-schedule" className="bg-[#1A1512] text-white border border-[#3E342F] rounded-2xl p-6 md:p-10 shadow-lg space-y-8">
               <div className="max-w-4xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 text-[#E58A1F] font-mono text-xs font-bold uppercase tracking-wider mb-3 border border-white/10">
-                  <Flame size={13} /> Technical Pillar 04 // Peak Degassing
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 text-[#E58A1F] font-mono text-xs font-semibold mb-3 border border-white/10">
+                  <Flame size={13} /> Roast schedule
                 </div>
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-3">
-                  48-HR Roast-to-Door: The Degassing & Freshness Curve
+                  Roasted to order, shipped within 48 hours
                 </h2>
                 <p className="text-[#C8BFAB] text-sm md:text-base leading-relaxed">
                   Commercial coffee bought in supermarkets is frequently roasted 3 to 9 months prior to consumption. Peak aromatics and crema are expressed between Day 3 and Day 21 post-roast.
@@ -713,10 +715,10 @@ function OriginsContent() {
                 </div>
 
                 <Link
-                  href="/subscribe?plan=PAYG"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#A3432A] text-white font-mono text-xs uppercase tracking-widest font-bold hover:bg-[#8A3722] transition-colors shrink-0 shadow-md cursor-pointer"
+                  href="/s/kora-coffee-tea"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#A3432A] text-white font-mono text-xs font-semibold hover:bg-[#8A3722] transition-colors shrink-0 cursor-pointer"
                 >
-                  <span>Start Fresh Cycle</span>
+                  <span>Order fresh roast</span>
                   <ArrowRight size={14} />
                 </Link>
               </div>
@@ -747,17 +749,17 @@ function OriginsContent() {
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Link 
-              href="/subscribe?plan=PAYG"
-              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 bg-[#A3432A] text-white font-mono text-xs uppercase tracking-widest font-bold rounded-xl hover:bg-[#8A3722] transition-colors shadow-xs cursor-pointer"
+              href="/s/kora-coffee-tea"
+              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 bg-[#A3432A] text-white font-mono text-xs font-semibold rounded-xl hover:bg-[#8A3722] transition-colors cursor-pointer"
             >
               <span>Order Fresh Coffee</span>
               <ArrowRight size={14} />
             </Link>
             <Link 
               href="/"
-              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 border border-[#E6DEC8] bg-[#FAF8F5] text-[#1A1512] font-mono text-xs uppercase tracking-widest font-bold rounded-xl hover:bg-white transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 border border-[#E6DEC8] bg-[#FAF8F5] text-[#1A1512] font-mono text-xs font-semibold rounded-xl hover:bg-white transition-colors cursor-pointer"
             >
-              Return to Storefront
+              Back to ShopCraft
             </Link>
           </div>
         </div>

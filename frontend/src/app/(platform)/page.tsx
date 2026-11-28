@@ -49,7 +49,7 @@ const structuredData = {
       isAccessibleForFree: true,
       publisher: { "@id": "https://shopcraft.me/#organization" },
       description:
-        "Create an online store in Nepal in minutes. Sell in NPR with Khalti, cash on delivery, four curated looks, printable packing slips, and province, district, and ward addresses.",
+        "Create an online store in Nepal in minutes. Sell in NPR with Khalti, cash on delivery, four switchable storefront looks, printable packing slips, and province, district, and ward addresses.",
       featureList: [
         "Nepali rupee (NPR) pricing with sizes and variants",
         "Khalti payment integration (test and live key support)",

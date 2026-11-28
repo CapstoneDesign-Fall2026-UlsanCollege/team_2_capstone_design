@@ -12,7 +12,7 @@ import { STOREFRONT_THEME_MAP } from "@/lib/storefront-themes";
 
 const HERO_PHRASES = [
   "for coffee roasters",
-  "for specialty shops",
+  "for local brands",
   "for handmade craft",
 ] as const;
 
@@ -146,7 +146,7 @@ export function HomeInteractiveTop() {
                     onChange={(e) => setStoreName(e.target.value)}
                     placeholder="kora-coffee-tea"
                     aria-label="Store name"
-                    className="w-full min-h-[46px] bg-transparent font-mono text-[13.5px] text-white placeholder:opacity-45 focus:outline-none"
+                    className="w-full min-h-[46px] pl-0.5 bg-transparent font-mono text-[13.5px] text-white placeholder:text-white/55 focus:outline-none"
                   />
                 </div>
                 <button
