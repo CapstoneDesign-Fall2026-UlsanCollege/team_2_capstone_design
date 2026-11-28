@@ -10,40 +10,22 @@ import { slugifyStoreName } from "@/components/platform/StoreNameForm";
 import { ThemeTemplateStudio } from "@/components/platform/ThemeTemplateStudio";
 import { STOREFRONT_THEME_MAP } from "@/lib/storefront-themes";
 
-const HERO_SCENES = [
-  {
-    src: "/images/platform/hero-patan-roaster.webp",
-    alt: "Coffee roaster scooping roasted whole beans into an unbranded kraft pouch in Patan",
-    phrase: "for coffee roasters",
-    focalClass: "object-[74%_24%]",
-    motionClass: "platform-cinema-a",
-  },
-  {
-    src: "/images/platform/hero-studio-parcels.webp",
-    alt: "Kathmandu ceramic maker wrapping a stoneware cup in kraft paper and cotton twine",
-    phrase: "for studio parcels",
-    focalClass: "object-[72%_40%]",
-    motionClass: "platform-cinema-b",
-  },
-  {
-    src: "/images/platform/hero-lalitpur-handloom.webp",
-    alt: "Artisan straightening handwoven shawl fringes in a Lalitpur textile studio",
-    phrase: "for handloom weaves",
-    focalClass: "object-[72%_48%]",
-    motionClass: "platform-cinema-c",
-  },
+const HERO_PHRASES = [
+  "for coffee roasters",
+  "for specialty shops",
+  "for handmade craft",
 ] as const;
 
 export function HomeInteractiveTop() {
   const [storeName, setStoreName] = useState("");
   const [activeCut, setActiveCut] = useState(0);
   const [storesOpen, setStoresOpen] = useState(false);
-  const parallaxRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion();
 
   const resolvedSlug = slugifyStoreName(storeName);
-  const currentScene = HERO_SCENES[activeCut] ?? HERO_SCENES[0];
+  const activePhrase = HERO_PHRASES[activeCut] ?? HERO_PHRASES[0];
 
   useEffect(() => {
     if (!storesOpen) return;
@@ -63,30 +45,10 @@ export function HomeInteractiveTop() {
     };
   }, [storesOpen]);
 
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setActiveCut((prev) => (prev + 1) % HERO_SCENES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!parallaxRef.current) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    parallaxRef.current.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 10).toFixed(1)}px, 0)`;
-  };
-
-  const handleStageLeave = () => {
-    if (!parallaxRef.current) return;
-    parallaxRef.current.style.transform = "translate3d(0px, 0px, 0)";
+  const handleVideoTimeUpdate = () => {
+    const t = videoRef.current?.currentTime ?? 0;
+    const nextCut = t < 4.2 ? 0 : t < 8.4 ? 1 : 2;
+    setActiveCut((prev) => (prev === nextCut ? prev : nextCut));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -99,47 +61,42 @@ export function HomeInteractiveTop() {
 
   return (
     <>
-      {/* 1. Documentary Multi-Cut Hero */}
+      {/* 1. Documentary Cinema Video Hero */}
       <section
         aria-label="ShopCraft introduction"
         className="relative platform-hero-cinema"
       >
-        <div
-          onMouseMove={handleStageMove}
-          onMouseLeave={handleStageLeave}
-          className="relative min-h-[660px] sm:min-h-[760px] flex flex-col justify-center"
-        >
-          {/* Animated Multi-Cut Documentary Backdrop */}
+        <div className="relative min-h-[660px] sm:min-h-[760px] flex flex-col justify-center">
+          {/* Full-bleed 1080p Cinema Video Backdrop */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-            <div
-              ref={parallaxRef}
-              className="platform-cinema-parallax absolute -inset-4"
-            >
-              {HERO_SCENES.map((scene, idx) => (
-                <div
-                  key={scene.src}
-                  className={`platform-cinema-layer ${scene.motionClass} ${
-                    idx === activeCut ? "is-active" : ""
-                  }`}
-                >
-                  <Image
-                    src={scene.src}
-                    alt={scene.alt}
-                    width={2240}
-                    height={1250}
-                    unoptimized
-                    priority={idx === 0}
-                    sizes="100vw"
-                    className={`w-full h-full object-cover ${scene.focalClass}`}
-                  />
-                </div>
-              ))}
-            </div>
+            {reduceMotion ? (
+              <Image
+                src="/videos/hero-poster.webp"
+                alt=""
+                width={1920}
+                height={1080}
+                unoptimized
+                priority
+                sizes="100vw"
+                className="w-full h-full object-cover object-center platform-hero-video"
+              />
+            ) : (
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                poster="/videos/hero-poster.webp"
+                onTimeUpdate={handleVideoTimeUpdate}
+                className="w-full h-full object-cover object-center platform-hero-video"
+              >
+                <source src="/videos/hero-reel.webm" type="video/webm" />
+                <source src="/videos/hero-reel.mp4" type="video/mp4" />
+              </video>
+            )}
 
-            <div className="platform-hero-sun" />
-            <span className="platform-hero-mote platform-hero-mote-1" />
-            <span className="platform-hero-mote platform-hero-mote-2" />
-            <span className="platform-hero-mote platform-hero-mote-3" />
             <div className="platform-hero-scrim-h" />
             <div className="platform-hero-scrim-b" />
           </div>
@@ -157,10 +114,10 @@ export function HomeInteractiveTop() {
               Open your shop
               <span className="block overflow-hidden pb-2 -mb-2">
                 <span
-                  key={currentScene.phrase}
+                  key={activePhrase}
                   className="inline-block platform-hero-accent platform-word-rise"
                 >
-                  {currentScene.phrase}
+                  {activePhrase}
                 </span>
               </span>
             </h1>
