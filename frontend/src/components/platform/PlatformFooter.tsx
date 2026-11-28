@@ -15,7 +15,7 @@ export function PlatformFooter() {
             wordmarkClassName="text-[15px]"
             tone="onBand"
           />
-          <span>· A capstone project, built in Nepal. Free while in beta.</span>
+          <span>A capstone project, built in Nepal. Free while in beta.</span>
         </p>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 w-full sm:w-auto">

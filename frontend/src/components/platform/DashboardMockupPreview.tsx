@@ -39,15 +39,14 @@ export function DashboardMockupPreview() {
       className="py-20 sm:py-32 bg-paper-2 border-y border-line scroll-mt-16"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
-        <PlatformReveal className="max-w-[820px] mx-auto text-center">
+        <PlatformReveal className="max-w-[820px]">
           <p className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-ink-3 font-medium">
             Merchant console
           </p>
           <h2 className="mt-4 font-display font-semibold tracking-[-0.048em] leading-none text-ink text-[36px] sm:text-[60px] lg:text-[76px]">
-            See every order,{" "}
-            <span className="text-accent">paid or cash to collect.</span>
+            See every order, paid or cash to collect.
           </h2>
-          <p className="mt-5 mx-auto max-w-[560px] text-base sm:text-lg text-ink-2 leading-relaxed">
+          <p className="mt-5 max-w-[560px] text-base sm:text-lg text-ink-2 leading-relaxed">
             Orders arrive in one calm list. Open one, print the packing slip, and send it out.
           </p>
         </PlatformReveal>

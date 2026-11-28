@@ -80,14 +80,14 @@ export function CapabilityMatrix() {
       <div aria-hidden="true" className="platform-dhaka-strip opacity-90" />
 
       <div className="py-20 sm:py-28 max-w-[1180px] mx-auto px-4 sm:px-7">
-        <PlatformReveal className="max-w-[820px] mx-auto text-center">
+        <PlatformReveal className="max-w-[820px]">
           <p className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-gold font-medium">
             Made for Nepal
           </p>
           <h2 className="mt-4 font-display font-semibold tracking-[-0.048em] leading-none text-band-ink text-[36px] sm:text-[60px] lg:text-[76px]">
             Built for the way <span className="text-gold">Nepal</span> sells.
           </h2>
-          <p className="mt-5 mx-auto max-w-[560px] text-base sm:text-lg text-band-ink-2 leading-relaxed">
+          <p className="mt-5 max-w-[560px] text-base sm:text-lg text-band-ink-2 leading-relaxed">
             Rupees, Khalti, cash at the door, and addresses down to the ward. Not an afterthought.
           </p>
         </PlatformReveal>

@@ -230,8 +230,8 @@ export function HomeInteractiveTop() {
               </div>
             </div>
 
-            <p className="mt-4 text-[12.5px] font-mono platform-hero-muted">
-              Free while in beta · No credit card needed · Built in Nepal
+            <p className="mt-4 text-[12.5px] font-mono platform-hero-muted max-w-[34ch] sm:max-w-none">
+              Free while in beta · No card needed · Made in Nepal
             </p>
           </div>
         </div>

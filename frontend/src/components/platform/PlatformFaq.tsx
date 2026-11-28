@@ -19,7 +19,7 @@ export function PlatformFaq() {
             Questions
           </p>
           <h2 className="mt-3.5 font-display font-semibold tracking-[-0.048em] leading-none text-ink text-[36px] sm:text-[54px] lg:text-[66px]">
-            Questions before <span className="text-accent">you start.</span>
+            Questions before you start.
           </h2>
         </PlatformReveal>
 
