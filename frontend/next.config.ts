@@ -1,13 +1,18 @@
 import type { NextConfig } from "next";
 import withPWAInit from "@ducanh2912/next-pwa";
 
-const configuredApiOrigin = (
-  process.env.DJANGO_API_ORIGIN ||
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  ""
-)
-  .trim()
-  .replace(/\/+$/, "");
+const configuredApiOrigins = Array.from(
+  new Set(
+    [
+      process.env.DJANGO_API_ORIGIN,
+      process.env.NEXT_PUBLIC_API_BASE_URL,
+      process.env.NEXT_PUBLIC_API_URL,
+    ]
+      .map((value) => (value || "").trim().replace(/\/+$/, ""))
+      .filter(Boolean)
+  )
+);
+const configuredApiOrigin = configuredApiOrigins[0] || "";
 
 const withPWA = withPWAInit({
   dest: "public",
@@ -32,7 +37,7 @@ const isDev = process.env.NODE_ENV !== "production";
 const cspConnectSrc = [
   "'self'",
   "https://accounts.google.com/gsi/",
-  ...(configuredApiOrigin ? [configuredApiOrigin] : []),
+  ...configuredApiOrigins,
   ...(isDev ? ["http://127.0.0.1:8000", "http://localhost:8000"] : []),
 ].join(" ");
 
@@ -51,7 +56,7 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   `script-src ${cspScriptSrc}`,
   "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://lh3.googleusercontent.com",
+  "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   `connect-src ${cspConnectSrc}`,
   "frame-src 'self' https://accounts.google.com/gsi/",

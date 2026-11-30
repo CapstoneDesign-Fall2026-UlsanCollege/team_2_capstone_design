@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import nextConfig from "../../next.config";
 import { GET as getAuthMe, PATCH as patchAuthMe } from "../app/api/auth/me/route";
 import { sanitizeExternalHttpUrl } from "./storefront-helpers";
 import { sanitizeOptionalRedirectTarget } from "./merchant-guard";
@@ -44,15 +43,40 @@ describe("sanitizeOptionalRedirectTarget (#71)", () => {
   });
 });
 
-describe("Content-Security-Policy header (#81)", () => {
-  it("exports Content-Security-Policy with core hardening directives", async () => {
-    const headerRules = await nextConfig.headers?.();
-    expect(headerRules?.length).toBeGreaterThan(0);
-    const rootRule = headerRules?.find((r) => r.source === "/(.*)");
-    const csp = rootRule?.headers.find((h) => h.key === "Content-Security-Policy")?.value ?? "";
-    expect(csp).toContain("object-src 'none'");
-    expect(csp).toContain("frame-ancestors 'self'");
-    expect(csp).toContain("https://accounts.google.com/gsi/client");
+describe("Content-Security-Policy header (#81, #88)", () => {
+  it("exports Content-Security-Policy with core hardening directives, https: images, and configured API origins", async () => {
+    const prevDjango = process.env.DJANGO_API_ORIGIN;
+    const prevBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const prevPublic = process.env.NEXT_PUBLIC_API_URL;
+    process.env.DJANGO_API_ORIGIN = "https://django.example.com/";
+    process.env.NEXT_PUBLIC_API_BASE_URL = "https://django.example.com";
+    process.env.NEXT_PUBLIC_API_URL = "https://public-api.example.com/";
+    try {
+      vi.resetModules();
+      const freshConfig = (await import("../../next.config")).default;
+      const headerRules = await freshConfig.headers?.();
+      expect(headerRules?.length).toBeGreaterThan(0);
+      const rootRule = headerRules?.find((r) => r.source === "/(.*)");
+      const csp = rootRule?.headers.find((h) => h.key === "Content-Security-Policy")?.value ?? "";
+      expect(csp).toContain("object-src 'none'");
+      expect(csp).toContain("frame-ancestors 'self'");
+      expect(csp).toContain("https://accounts.google.com/gsi/client");
+      expect(csp).toContain("img-src 'self' data: blob: https:");
+      const connectSrcDirective = csp
+        .split(";")
+        .map((part) => part.trim())
+        .find((part) => part.startsWith("connect-src "));
+      expect(connectSrcDirective).toContain("https://django.example.com");
+      expect(connectSrcDirective).toContain("https://public-api.example.com");
+      expect(connectSrcDirective?.match(/https:\/\/django\.example\.com/g)?.length).toBe(1);
+    } finally {
+      if (prevDjango === undefined) delete process.env.DJANGO_API_ORIGIN;
+      else process.env.DJANGO_API_ORIGIN = prevDjango;
+      if (prevBase === undefined) delete process.env.NEXT_PUBLIC_API_BASE_URL;
+      else process.env.NEXT_PUBLIC_API_BASE_URL = prevBase;
+      if (prevPublic === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+      else process.env.NEXT_PUBLIC_API_URL = prevPublic;
+    }
   });
 });
 
