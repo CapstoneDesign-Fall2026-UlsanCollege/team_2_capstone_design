@@ -1,8 +1,8 @@
 # 🛍️ ShopCraft: Multi-Tenant E-Commerce Platform for Nepal's Craft Economy
 
 [![Live Deployed App](https://img.shields.io/badge/Production-Live%20at%20shopcraft.me-success?style=for-the-badge&logo=vercel)](https://shopcraft.me)
-[![Backend Tests](https://img.shields.io/badge/Django%20Tests-200%20Tests%20OK-brightgreen?style=for-the-badge&logo=django)](backend/stores/tests/test_isolation.py)
-[![Frontend Tests](https://img.shields.io/badge/Vitest-13%20Suites%20CI%20Pass-blue?style=for-the-badge&logo=vitest)](frontend/)
+[![Backend Tests](https://img.shields.io/badge/Django%20Tests-259%20Tests%20OK-brightgreen?style=for-the-badge&logo=django)](backend/stores/tests/test_isolation.py)
+[![Frontend Tests](https://img.shields.io/badge/Vitest-163%2F163%20Passing-blue?style=for-the-badge&logo=vitest)](frontend/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-0%20Errors-blue?style=for-the-badge&logo=typescript)](frontend/)
 [![Payment Gateway](https://img.shields.io/badge/Khalti-Sandbox%20v2%20Verified-purple?style=for-the-badge)](docs/week-09/core-demo-evidence-matrix.md)
 [![Course](https://img.shields.io/badge/Capstone%20Design-Fall%202026-orange?style=for-the-badge)](https://github.com/CapstoneDesign-Fall2026-UlsanCollege)
@@ -83,57 +83,60 @@ ShopCraft operates a unified Next.js + Django full-stack architecture divided in
   - **Cash on Delivery (COD):** Zero-network instant offline checkout providing an unbreakable demo fallback.
 - **Localized Nepali Address Validation:** Enforces Nepal's 7 Provinces (Bagmati, Gandaki, Koshi, Lumbini, Madhesh, Karnali, Sudurpashchim) with 10-digit mobile number validation.
 - **Merchant Operations Console (`/merchant/[storeSlug]`):** Real-time order fulfillment queue, product variant editor, and delivery packing slip generation with 5-second undo toast actions.
-- **Automated Test Quality:** `200` Django backend tests (`190` pass on local SQLite with `10` Postgres-only RLS tests executed in PostgreSQL 16 CI), `13` Vitest frontend test suites (`130` tests across `12` suites on local Windows + all `13` passing in CI Ubuntu Node 22), `0` TypeScript compilation errors, and zero cross-surface state leakage (`check-surfaces.mjs`).
+- **Automated Test Quality (`d9fde40` / [CI Run #114](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/actions/runs/46471978568)):** `259` Django backend tests (`249` pass on local SQLite with `10` Postgres-only RLS tests executed in PostgreSQL 16 CI), `163/163` Vitest unit tests across `16` suites, `0` TypeScript compilation errors, and zero cross-surface state leakage (`SURFACE_ISOLATION_OK`).
+
+> **Scope Boundary (Frozen Demo Promise vs. Post-Freeze Work):** Our live demo scope remains frozen at Week 11 ([`mvp-freeze-record.md`](docs/week-11/mvp-freeze-record.md)) and is tracked explicitly in [**`docs/week-13/final-handoff.md`**](docs/week-13/final-handoff.md). Post-freeze UI/template polish and security hardening (`PR #68`, `PR #82`, `#69`–`#86` -> `d9fde40`) stay cleanly separated from the frozen core demo path.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack & Verified Versions
 
-| Layer | Technology | Details |
+| Layer | Technology | Tested Version / Details |
 |---|---|---|
-| **Frontend** | [Next.js 15](https://nextjs.org/) (App Router), TypeScript, Tailwind CSS | Deployed on [Vercel](https://vercel.com/) over HTTPS |
-| **Backend** | [Django 5.1](https://www.djangoproject.com/) + Django REST Framework | Python 3.12, modular app architecture |
-| **Database** | [PostgreSQL](https://www.postgresql.org/) (Neon Serverless) + SQLite for tests | Enforced PostgreSQL Row-Level Security (RLS) |
-| **Payment Gateway** | [Khalti Sandbox ePayment v2](https://docs.khalti.com/) | Server-side initiate & lookup verification |
-| **Surface Isolation** | Node.js Custom Guard (`scripts/check-surfaces.mjs`) | Blocks cross-surface state leakage |
+| **Frontend** | [Next.js](https://nextjs.org/) (App Router), React, TypeScript, Tailwind CSS `v4` | **Next.js `16.3.5`** · **React `19.2.8`** · Deployed on Vercel (`https://shopcraft.me`) |
+| **Backend** | [Django](https://www.djangoproject.com/) + Django REST Framework | **Python `3.13`** (`3.13.1` local / `3.13` CI) · **Django `6.1.1`** · **DRF `3.18.1`** |
+| **Database** | [PostgreSQL 16](https://www.postgresql.org/) (`postgres:16-alpine` CI / Neon Prod) + **SQLite default locally** | Enforced PostgreSQL `FORCE ROW LEVEL SECURITY` on 11 tables (CI & prod); local dev defaults to SQLite with zero external DB setup |
+| **Payment Gateway** | [Khalti Sandbox ePayment v2](https://docs.khalti.com/) | Server-side initiate & lookup verification (official test mode only; zero real fiat currency) |
+| **Surface Isolation** | Node.js Custom Guard (`scripts/check-surfaces.mjs`) | **Node.js `22+`** (`v22` CI / `v24.22.1` local) · **`npm 11+`** |
 
 ---
 
-## 💻 Local Development Setup
+## 💻 Local Development Setup (Clean Clone With Visible Checks)
+
+> **Full Step-by-Step Handoff Guide:** [`docs/week-13/setup-guide.md`](docs/week-13/setup-guide.md) · **Architecture Sketch:** [`docs/week-13/architecture-sketch.md`](docs/week-13/architecture-sketch.md)
+
+**Required Prerequisites:** **Git**, **Python `3.13`**, and **Node.js `22+` (`npm 11+`)**. Zero external secrets or local PostgreSQL installation are needed for local setup (`DJANGO_DEBUG=True` defaults to SQLite and Cash on Delivery works completely offline).
 
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design.git
 cd team_2_capstone_design
+git checkout main
 ```
 
-### 2. Backend Setup (Django)
+### 2. Backend Setup & Seed Sample Stores (`Django 6.1.1`)
 ```bash
 cd backend
-# Create and activate virtual environment
 python -m venv venv
-.\venv\Scripts\activate   # Windows
-# source venv/bin/activate # macOS/Linux
+.\venv\Scripts\activate   # Windows PowerShell
+# source venv/bin/activate # macOS / Linux
 
-# Install dependencies
 pip install -r requirements.txt
+python manage.py check     # Expected: "System check identified no issues (0 silenced)."
+python manage.py migrate   # Expected: migrations print OK ("skipping Postgres RLS" info on SQLite is normal)
+python manage.py seed_brewmellow  # Expected: "BrewMellow Store #1 seeded successfully." (+ demo tenants)
 
-# Run migrations and seed multi-tenant stores
-python manage.py migrate
-python manage.py seed_brewmellow
-
-# Start backend server (port 8000)
 python manage.py runserver
+# Expected: server runs at http://127.0.0.1:8000/
+# Visible health check: open http://127.0.0.1:8000/api/health/ -> {"status": "ok"} (HTTP 200)
 ```
 
-### 3. Frontend Setup (Next.js)
+### 3. Frontend Setup (`Next.js 16.3.5`)
 ```bash
 cd ../frontend
-# Install dependencies
 npm install
-
-# Start development server (port 3000)
 npm run dev
+# Expected: Ready on http://localhost:3000 -> open http://localhost:3000/s/brewmellow
 ```
 
 ---
@@ -179,11 +182,11 @@ python manage.py send_test_email <recipient-address>
 
 Any evaluator or teammate can independently verify the core system by executing the following commands:
 
-### Test 1: Full Backend Test Suite (200 Tests)
+### Test 1: Full Backend Test Suite (`259` Tests)
 ```bash
 cd backend
-python manage.py test accounts catalog orders stores
-# Output on main (826b9bc): Ran 200 tests — OK (skipped=10 Postgres-only RLS tests on SQLite; all 200 execute under Postgres 16 in CI Run #91)
+python manage.py test accounts catalog orders stores --verbosity 2
+# Output on main (d9fde40): Ran 259 tests in 21.88s — OK (skipped=10 Postgres-only FORCE RLS tests on SQLite; all 259 execute under Postgres 16 in CI Run #114)
 ```
 
 ### Test 2: Multi-Tenant Data Isolation Test (HTTP 404 Security Guards)
@@ -199,7 +202,7 @@ cd frontend
 npm test
 npm run typecheck
 npm run check:surfaces
-# Output (CI Ubuntu Node 22): All 13 Vitest files pass, 0 type errors, SURFACE_ISOLATION_OK
+# Output on main (d9fde40): Test Files 16 passed (16) · Tests 163 passed (163), 0 type errors, SURFACE_ISOLATION_OK
 ```
 
 ### Test 4: System Health Probe
@@ -225,7 +228,13 @@ All deliverables and evidence packages are maintained in the repository:
 
 | Week / Milestone | Document | Summary |
 |---|---|---|
-| **Week 12 (Current)** | [**Weekly Report**](docs/week-12/weekly-report.md) | Shared Week 12 report with all 4 exact-login student entries, `#67`/`#51`/`#52` links & live Khalti fix |
+| **Week 13 (Current)** | [**Weekly Report**](docs/week-13/weekly-report.md) | Shared Week 13 Handoff report, individual login entries, & frozen-vs-post-freeze separation |
+| **Week 13 (Current)** | [**Setup Guide**](docs/week-13/setup-guide.md) | Clean-clone prerequisites (`Python 3.13`, `Node 22+`), SQLite setup, visible checks & backup paths |
+| **Week 13 (Current)** | [**Architecture Sketch**](docs/week-13/architecture-sketch.md) | System boundaries, cross-area interfaces, single [Area Map](docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map) link & risks |
+| **Week 13 (Current)** | [**Final Handoff & Feature List**](docs/week-13/final-handoff.md) | Confirmed Ready / Post-Freeze Support / Cut feature list + successor checklist |
+| **Week 13 (Current)** | [**Peer Test Notes & Trial**](docs/week-13/peer-test-notes.md) | Baseline `d9fde40` checks + non-author / newcomer handoff trial tracker |
+| **Week 13 (Current)** | [**Week 13 Work Checklist & Receipt**](docs/week-13/work-checklist.md) | 6-section handoff checklist & [`w13-verification-checks.json`](docs/week-13/evidence/w13-verification-checks.json) |
+| **Week 12** | [**Weekly Report**](docs/week-12/weekly-report.md) | Shared Week 12 report with all 4 exact-login student entries, `#67`/`#51`/`#52` links & live Khalti fix |
 | **Week 12 (Current)** | [**QA Checklist**](docs/week-12/qa-checklist.md) | Carried `#51` -> `#67` checks, live regression table, & `200`-test CI Run `#89`/`#91` results |
 | **Week 12 (Current)** | [**Work Checklist**](docs/week-12/work-checklist.md) | Complete 6-section Week 12 QA loop verification & peer attribution status |
 | **Week 12 (Current)** | [**Bug Report (`#51` / `#67`)**](docs/week-12/bug-report.md) | Live `brewmellow` Khalti config fix, `f2b4096` HTTP `400` cancel crash fix, & `#60`–`#65` triage |

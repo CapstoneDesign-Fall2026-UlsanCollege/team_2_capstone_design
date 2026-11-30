@@ -1,0 +1,104 @@
+{
+  "week": 13,
+  "team": "Team 2 - ShopCraft",
+  "dateUTC": "2026-11-30",
+  "testedSHA": "d9fde4012b69ba7339ab7dfce71270838f8f0a76",
+  "githubActionsCIRun": {
+    "runNumber": 114,
+    "runId": 46471978568,
+    "url": "https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/actions/runs/46471978568",
+    "conclusion": "success",
+    "jobs": [
+      "Backend (Django + Postgres FORCE RLS): success (all 259 tests)",
+      "Frontend (Next.js): success (check:surfaces, ESLint, tsc --noEmit, Vitest 16/16, next build)"
+    ]
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "Python 3.13.1",
+    "node": "v24.22.1",
+    "npm": "11.19.1",
+    "backendDatabase": "Local Windows SQLite (Postgres-only RLS tests skipped locally and executed in CI Run 46471978568)"
+  },
+  "checks": [
+    {
+      "name": "backend-manage-check",
+      "command": "backend\\venv\\Scripts\\python.exe manage.py check",
+      "cwd": "backend",
+      "startedAt": "2026-11-30T17:24:41.488258+00:00",
+      "finishedAt": "2026-11-30T17:24:42.657751+00:00",
+      "durationSeconds": 1.17,
+      "exitCode": 0,
+      "stdoutSHA256": "1e3e63f221bde88816c4a4ef7367691607b20cc1d194028a02ec9ae0586cf9b1",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "backend-tests-local-sqlite",
+      "command": "backend\\venv\\Scripts\\python.exe manage.py test accounts catalog orders stores --verbosity 2",
+      "cwd": "backend",
+      "startedAt": "2026-11-30T17:24:42.658212+00:00",
+      "finishedAt": "2026-11-30T17:25:02.193533+00:00",
+      "durationSeconds": 19.54,
+      "exitCode": 0,
+      "stdoutSHA256": "c4858be06f1ef623416aa87afe9c1b4479bcf3853cfed6acef4a0a9fe9152fea",
+      "stderrSHA256": "9ec4d570d4ff374bc8fa87844e416d15fc34a06cf0eb0cf3bbf64a45766eee3b",
+      "counts": {
+        "discovered": 259,
+        "ran": 259,
+        "passed": 249,
+        "failed": 0,
+        "skipped": 10,
+        "skipReason": "PostgreSQL-only FORCE RLS checks skipped on local SQLite; executed in GitHub Actions Run #114 (postgres:16-alpine NOSUPERUSER NOBYPASSRLS)."
+      }
+    },
+    {
+      "name": "frontend-vitest",
+      "command": "npm test",
+      "cwd": "frontend",
+      "startedAt": "2026-11-30T17:25:02.196301+00:00",
+      "finishedAt": "2026-11-30T17:25:07.555603+00:00",
+      "durationSeconds": 5.36,
+      "exitCode": 0,
+      "stdoutSHA256": "b3448cda6f515417560aaec17b0e528d043c2b3996c72612d2f9750b7404b550",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {
+        "filesPassed": 16,
+        "filesFailed": 0,
+        "testsPassed": 163
+      }
+    },
+    {
+      "name": "frontend-typecheck",
+      "command": "npm run typecheck",
+      "cwd": "frontend",
+      "startedAt": "2026-11-30T17:25:07.557130+00:00",
+      "finishedAt": "2026-11-30T17:25:10.812032+00:00",
+      "durationSeconds": 3.25,
+      "exitCode": 0,
+      "stdoutSHA256": "6395c2028d2efb2e4992400755df02dac270564d1495c7f1c6aa81f48f24e940",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "frontend-surface-isolation",
+      "command": "npm run check:surfaces",
+      "cwd": "frontend",
+      "startedAt": "2026-11-30T17:25:10.812154+00:00",
+      "finishedAt": "2026-11-30T17:25:11.364726+00:00",
+      "durationSeconds": 0.55,
+      "exitCode": 0,
+      "stdoutSHA256": "baaad798feb115c077ba2e322403087758557dfc47e1e183f8dab88a3d218ae2",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "frontend-eslint-app-dirs",
+      "command": "npx eslint \"src/app/(platform)\" \"src/app/merchant\" \"src/app/s\" \"src/components/account\" \"src/components/auth\" \"src/components/storefront\" \"src/lib\"",
+      "cwd": "frontend",
+      "startedAt": "2026-11-30T17:25:11.364814+00:00",
+      "finishedAt": "2026-11-30T17:25:25.858077+00:00",
+      "durationSeconds": 14.49,
+      "exitCode": 0,
+      "stdoutSHA256": "5d72b7e00d94f7fda246794057050d20ca0c4512f6a75c3b35827a8a1b285056",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
