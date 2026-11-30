@@ -442,6 +442,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
+    "NUM_PROXIES": 1 if TRUSTED_PROXY_HEADER else 0,
     "DEFAULT_THROTTLE_RATES": {
         "otp_request": "5/min",
         "otp_verify": "10/min",

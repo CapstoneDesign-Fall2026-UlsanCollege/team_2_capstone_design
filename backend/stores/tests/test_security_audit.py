@@ -1009,6 +1009,61 @@ class AuditLogClientIpTests(APITestCase):
         self.assertEqual(discount_log.ip_address, "203.0.113.99")
 
 
+class DrfThrottleProxySpoofAuditTests(APITestCase):
+    """Issue #83: prevent X-Forwarded-For spoofing from bypassing DRF rate throttles."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.store = Store.objects.create(slug="audit83-shop", name="Audit 83 Shop", is_active=True)
+
+    def setUp(self):
+        cache.clear()
+
+    def test_num_proxies_configured_and_blocks_xff_spoof_rotation(self):
+        from django.test import override_settings
+        from rest_framework.settings import api_settings
+
+        self.assertIn(settings.REST_FRAMEWORK.get("NUM_PROXIES"), (0, 1))
+
+        # 1. With NUM_PROXIES=1 (reverse proxy appends connecting IP on right),
+        # rotating spoofed left prefixes cannot bypass throttling.
+        with (
+            override_settings(REST_FRAMEWORK={**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}),
+            patch.dict(ScopedRateThrottle.THROTTLE_RATES, {"checkout_quote": "2/min"}),
+        ):
+            self.assertEqual(api_settings.NUM_PROXIES, 1)
+            cache.clear()
+            for idx in range(3):
+                res = self.client.post(
+                    f"/api/stores/{self.store.slug}/checkout/quote/",
+                    {"items": []},
+                    format="json",
+                    HTTP_X_FORWARDED_FOR=f"1.1.1.{idx + 1}, 203.0.113.5",
+                    REMOTE_ADDR="127.0.0.1",
+                )
+                expected = status.HTTP_429_TOO_MANY_REQUESTS if idx == 2 else status.HTTP_400_BAD_REQUEST
+                self.assertEqual(res.status_code, expected, res.content)
+
+        # 2. With NUM_PROXIES=0 (direct / untrusted proxy), arbitrary XFF is ignored in favor of REMOTE_ADDR.
+        with (
+            override_settings(REST_FRAMEWORK={**settings.REST_FRAMEWORK, "NUM_PROXIES": 0}),
+            patch.dict(ScopedRateThrottle.THROTTLE_RATES, {"checkout_quote": "2/min"}),
+        ):
+            self.assertEqual(api_settings.NUM_PROXIES, 0)
+            cache.clear()
+            for idx in range(3):
+                res = self.client.post(
+                    f"/api/stores/{self.store.slug}/checkout/quote/",
+                    {"items": []},
+                    format="json",
+                    HTTP_X_FORWARDED_FOR=f"9.9.9.{idx + 1}",
+                    REMOTE_ADDR="127.0.0.1",
+                )
+                expected = status.HTTP_429_TOO_MANY_REQUESTS if idx == 2 else status.HTTP_400_BAD_REQUEST
+                self.assertEqual(res.status_code, expected, res.content)
+
+
+
 
 
 
