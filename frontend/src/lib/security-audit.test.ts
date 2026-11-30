@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
 import nextConfig from "../../next.config";
+import { GET as getAuthMe, PATCH as patchAuthMe } from "../app/api/auth/me/route";
 import { sanitizeExternalHttpUrl } from "./storefront-helpers";
 import { sanitizeOptionalRedirectTarget } from "./merchant-guard";
 
@@ -51,5 +53,58 @@ describe("Content-Security-Policy header (#81)", () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'self'");
     expect(csp).toContain("https://accounts.google.com/gsi/client");
+  });
+});
+
+describe("/api/auth/me proxy (#87)", () => {
+  it("treats 401/403 as logged out, surfaces 503 on 5xx/network failure, and forwards Origin/Referer on PATCH", async () => {
+    const prevOrigin = process.env.DJANGO_API_ORIGIN;
+    process.env.DJANGO_API_ORIGIN = "https://api.example.com";
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    try {
+      fetchSpy.mockResolvedValueOnce(new Response("{}", { status: 401 }));
+      const unauthRes = await getAuthMe(new NextRequest("https://shop.example.com/api/auth/me"));
+      expect(unauthRes.status).toBe(200);
+      expect(await unauthRes.json()).toEqual({ authenticated: false, user: null });
+
+      fetchSpy.mockResolvedValueOnce(new Response("upstream error", { status: 502 }));
+      const badGwRes = await getAuthMe(new NextRequest("https://shop.example.com/api/auth/me"));
+      expect(badGwRes.status).toBe(503);
+
+      fetchSpy.mockRejectedValueOnce(new Error("connect ECONNREFUSED"));
+      const netErrRes = await getAuthMe(new NextRequest("https://shop.example.com/api/auth/me"));
+      expect(netErrRes.status).toBe(503);
+
+      fetchSpy.mockResolvedValueOnce(
+        new Response(JSON.stringify({ authenticated: true, user: { full_name: "Updated" } }), { status: 200 })
+      );
+      const patchRes = await patchAuthMe(
+        new NextRequest("https://shop.example.com/api/auth/me", {
+          method: "PATCH",
+          headers: {
+            cookie: "sessionid=abc; csrftoken=xyz",
+            "x-csrftoken": "xyz",
+            origin: "https://shop.example.com",
+            referer: "https://shop.example.com/account",
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ full_name: "Updated" }),
+        })
+      );
+      expect(patchRes.status).toBe(200);
+      const patchCall = fetchSpy.mock.calls.at(-1);
+      const forwardedHeaders = patchCall?.[1]?.headers as Record<string, string>;
+      expect(forwardedHeaders["origin"]).toBe("https://shop.example.com");
+      expect(forwardedHeaders["referer"]).toBe("https://shop.example.com/account");
+      expect(forwardedHeaders["x-csrftoken"]).toBe("xyz");
+      expect(forwardedHeaders["cookie"]).toContain("sessionid=abc");
+    } finally {
+      fetchSpy.mockRestore();
+      if (prevOrigin === undefined) {
+        delete process.env.DJANGO_API_ORIGIN;
+      } else {
+        process.env.DJANGO_API_ORIGIN = prevOrigin;
+      }
+    }
   });
 });

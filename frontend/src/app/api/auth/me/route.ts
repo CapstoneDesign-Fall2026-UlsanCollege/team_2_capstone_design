@@ -34,8 +34,15 @@ export async function GET(req: NextRequest) {
       cache: "no-store",
     });
 
-    if (!res.ok) {
+    if (res.status === 401 || res.status === 403) {
       return NO_USER_RESPONSE();
+    }
+
+    if (!res.ok) {
+      return NextResponse.json(
+        { detail: "Authentication service unavailable." },
+        { status: 503, headers: { "Cache-Control": "private, no-store" } }
+      );
     }
 
     const data = await res.json();
@@ -44,7 +51,10 @@ export async function GET(req: NextRequest) {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch {
-    return NO_USER_RESPONSE();
+    return NextResponse.json(
+      { detail: "Authentication service unavailable." },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } }
+    );
   }
 }
 
@@ -61,9 +71,13 @@ export async function PATCH(req: NextRequest) {
     const headers: Record<string, string> = {};
     const cookie = req.headers.get("cookie");
     const csrf = req.headers.get("x-csrftoken");
+    const originHeader = req.headers.get("origin");
+    const referer = req.headers.get("referer");
     const contentType = req.headers.get("content-type");
     if (cookie) headers["cookie"] = cookie;
     if (csrf) headers["x-csrftoken"] = csrf;
+    if (originHeader) headers["origin"] = originHeader;
+    if (referer) headers["referer"] = referer;
     if (contentType) headers["content-type"] = contentType;
 
     const body = await req.text();
