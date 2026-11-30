@@ -28,10 +28,10 @@ Keep the MVP demo scope **strictly frozen** (`w11-mvp-freeze-2026-11-18` / [`mvp
 |---|---|
 | **Week 13 Handoff Issue** | [`Issue #91` ([Week 13 Handoff] Setup Route, Architecture Sketch, Feature Freeze Separation & Peer Trials)](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/issues/91) |
 | **Project README (Starting Route)** | [`README.md`](../../README.md) |
-| **Setup Guide (With Prerequisites & Checks)** | [`setup-guide.md`](setup-guide.md) |
+| **Setup Guide (With Prerequisites & Checks)** | [`setup-guide.md`](setup-guide.md) · **Deployment Notes (Stretch):** [`PRODUCTION_SETUP.md`](../../PRODUCTION_SETUP.md) |
 | **Architecture Sketch & Component Boundaries** | [`architecture-sketch.md`](architecture-sketch.md) |
 | **Final Handoff & Confirmed Feature List** | [`final-handoff.md`](final-handoff.md) |
-| **Canonical Codebase Area Map / Ownership Audit** | [`docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map`](../week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map) |
+| **Canonical Codebase Area Map / Ownership Audit** | [`docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map`](../week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map) · [`ai-use-and-code-ownership-audit.md`](ai-use-and-code-ownership-audit.md) |
 | **Week 13 Handoff Trial Notes & Checklist** | [`peer-test-notes.md`](peer-test-notes.md) · [`work-checklist.md`](work-checklist.md) |
 | **Frozen Roadmap & Week 12 Baseline** | [`final-demo-roadmap.md`](../week-09/final-demo-roadmap.md) · [`mvp-freeze-record.md`](../week-11/mvp-freeze-record.md) · [`Week 12 Report`](../week-12/weekly-report.md) |
 | **Machine-Readable Verification Receipt (`d9fde40`)** | [`w13-verification-checks.json`](evidence/w13-verification-checks.json) · [`w13-backend-tests.txt`](evidence/w13-backend-tests.txt) · [`w13-frontend-checks.txt`](evidence/w13-frontend-checks.txt) · [CI Run #114 (`46471978568`)](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/actions/runs/46471978568) |

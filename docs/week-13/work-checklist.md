@@ -13,7 +13,7 @@
 
 - [x] Open current [`final-demo-roadmap.md`](../week-09/final-demo-roadmap.md) and its Week 12 checkpoint ([`weekly-report.md`](../week-12/weekly-report.md)).
 - [x] Bring Week 12 QA results, remaining issues (`#49`, `#51`, `#52`, `#67`), and verified `COD` / Sandbox fallbacks.
-- [x] Audit and refresh [`README.md`](../../README.md), [`setup-guide.md`](setup-guide.md), [`architecture-sketch.md`](architecture-sketch.md), and [`docs/week-10/ai-use-and-code-ownership-audit.md`](../week-10/ai-use-and-code-ownership-audit.md).
+- [x] Audit and refresh [`README.md`](../../README.md), [`setup-guide.md`](setup-guide.md), [`architecture-sketch.md`](architecture-sketch.md), [`PRODUCTION_SETUP.md`](../../PRODUCTION_SETUP.md), and [`ai-use-and-code-ownership-audit.md`](ai-use-and-code-ownership-audit.md).
 - [x] Confirm documents match the actual `d9fde40` runtime (`Python 3.13`, `Django 6.1.1`, `Node 22+`, `Next.js 16.3.5`, `259` backend tests, `163` Vitest tests).
 - [x] Keep new product features out of scope (`PR #68` / `PR #82` explicitly separated from frozen promise in [`final-handoff.md`](final-handoff.md)).
 

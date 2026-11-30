@@ -233,7 +233,8 @@ All deliverables and evidence packages are maintained in the repository:
 | **Week 13 (Current)** | [**Architecture Sketch**](docs/week-13/architecture-sketch.md) | System boundaries, cross-area interfaces, single [Area Map](docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map) link & risks |
 | **Week 13 (Current)** | [**Final Handoff & Feature List**](docs/week-13/final-handoff.md) | Confirmed Ready / Post-Freeze Support / Cut feature list + successor checklist |
 | **Week 13 (Current)** | [**Peer Test Notes & Trial**](docs/week-13/peer-test-notes.md) | Baseline `d9fde40` checks + non-author / newcomer handoff trial tracker |
-| **Week 13 (Current)** | [**Week 13 Work Checklist & Receipt**](docs/week-13/work-checklist.md) | 6-section handoff checklist & [`w13-verification-checks.json`](docs/week-13/evidence/w13-verification-checks.json) |
+| **Week 13 (Current)** | [**Week 13 Work Checklist & AI Audit**](docs/week-13/work-checklist.md) | 6-section handoff checklist · [`ai-use-and-code-ownership-audit.md`](docs/week-13/ai-use-and-code-ownership-audit.md) · [`w13-verification-checks.json`](docs/week-13/evidence/w13-verification-checks.json) |
+| **Week 13 (Stretch)** | [**Production Deployment Notes**](PRODUCTION_SETUP.md) | Vercel + Heroku + Neon Postgres `FORCE RLS` topology, env names, and rollback guide |
 | **Week 12** | [**Weekly Report**](docs/week-12/weekly-report.md) | Shared Week 12 report with all 4 exact-login student entries, `#67`/`#51`/`#52` links & live Khalti fix |
 | **Week 12 (Current)** | [**QA Checklist**](docs/week-12/qa-checklist.md) | Carried `#51` -> `#67` checks, live regression table, & `200`-test CI Run `#89`/`#91` results |
 | **Week 12 (Current)** | [**Work Checklist**](docs/week-12/work-checklist.md) | Complete 6-section Week 12 QA loop verification & peer attribution status |
