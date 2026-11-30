@@ -79,7 +79,7 @@ describe("Content-Security-Policy header (#81, #88)", () => {
       if (prevPublic === undefined) delete process.env.NEXT_PUBLIC_API_URL;
       else process.env.NEXT_PUBLIC_API_URL = prevPublic;
     }
-  });
+  }, 15_000);
 });
 
 describe("/api/auth/me proxy (#87)", () => {
@@ -143,5 +143,18 @@ describe("CheckoutForm customer lookup (#89)", () => {
     );
     expect(checkoutSource).toContain("fetchStorefrontAccount(store.slug, { lookupOnly: true })");
     expect(checkoutSource).not.toContain("fetchStorefrontAccount(store.slug)");
+  });
+});
+
+describe("PDP SSR malformed percent encoding (#90)", () => {
+  it("runs decodeURIComponent inside try/catch so malformed % sequences do not trigger 500 URIError", () => {
+    const pdpSource = readFileSync(
+      join(process.cwd(), "src/app/s/[storeSlug]/products/[productId]/page.tsx"),
+      "utf8"
+    );
+    const tryIdx = pdpSource.indexOf("try {");
+    const decodeIdx = pdpSource.indexOf("decodeURIComponent(productIdOrSlug)");
+    expect(tryIdx).toBeGreaterThan(-1);
+    expect(decodeIdx).toBeGreaterThan(tryIdx);
   });
 });

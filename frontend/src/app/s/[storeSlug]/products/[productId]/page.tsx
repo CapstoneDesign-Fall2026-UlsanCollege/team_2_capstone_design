@@ -20,9 +20,9 @@ async function fetchStoreAndProduct(
 }> {
   const origin = getServerApiOrigin();
   const encodedSlug = encodeURIComponent(storeSlug);
-  const cleanRef = encodeURIComponent(decodeURIComponent(productIdOrSlug).trim());
 
   try {
+    const cleanRef = encodeURIComponent(decodeURIComponent(productIdOrSlug).trim());
     const [storeRes, pdpRes] = await Promise.all([
       fetch(`${origin}/api/stores/${encodedSlug}/`, {
         next: { revalidate: 60 },

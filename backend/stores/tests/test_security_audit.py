@@ -1288,6 +1288,192 @@ class ThemeMediaUrlValidationAuditTests(APITestCase):
             self.assertEqual(ok_cloud.json()["logo_url"], cloud_path)
 
 
+class InputHardeningDoSAuditTests(APITestCase):
+    """Issue #90: harden integer/pagination/store/product/discount parsing and header newlines."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user("audit90@example.com", full_name="Audit 90 Owner")
+        cls.store = Store.objects.create(slug="audit90-shop", name="Audit 90 Shop", is_active=True)
+        with TenantDatabaseContext(cls.store.id):
+            StoreMembership.objects.create(store=cls.store, user=cls.owner, role="OWNER")
+
+    def setUp(self):
+        self.client.force_authenticate(user=self.owner)
+
+    def test_huge_page_number_is_clamped_instead_of_500(self):
+        res_orders = self.client.get(
+            f"/api/merchant/stores/{self.store.slug}/orders/?page=999999999999999999999999999"
+        )
+        self.assertEqual(res_orders.status_code, status.HTTP_200_OK, res_orders.content)
+        self.assertEqual(res_orders.json()["pagination"]["page"], 100_000)
+
+        res_products = self.client.get(
+            f"/api/merchant/stores/{self.store.slug}/products/?page=999999999999999999999999999"
+        )
+        self.assertEqual(res_products.status_code, status.HTTP_200_OK, res_products.content)
+        self.assertEqual(res_products["X-Page"], "100000")
+
+    def test_unicode_digits_and_huge_ids_do_not_500(self):
+        pdp_unicode = self.client.get(f"/api/stores/{self.store.slug}/products/%C2%B2/")
+        self.assertEqual(pdp_unicode.status_code, status.HTTP_404_NOT_FOUND)
+
+        pdp_huge = self.client.get(
+            f"/api/stores/{self.store.slug}/products/999999999999999999999999999/"
+        )
+        self.assertEqual(pdp_huge.status_code, status.HTTP_404_NOT_FOUND)
+
+        order_huge = self.client.get(
+            f"/api/stores/{self.store.slug}/public-orders/999999999999999999999999999/"
+        )
+        self.assertEqual(order_huge.status_code, status.HTTP_404_NOT_FOUND)
+
+        pay_huge = self.client.post(
+            f"/api/stores/{self.store.slug}/public-orders/999999999999999999999999999/pay/",
+            {"payment_method": "COD"},
+            format="json",
+        )
+        self.assertEqual(pay_huge.status_code, status.HTTP_404_NOT_FOUND)
+
+        verify_huge = self.client.post(
+            f"/api/stores/{self.store.slug}/checkout/khalti-verify/",
+            {"pidx": "pidx_test", "order_id": "999999999999999999999999999"},
+            format="json",
+        )
+        self.assertEqual(verify_huge.status_code, status.HTTP_400_BAD_REQUEST)
+
+        verify_bool = self.client.post(
+            f"/api/stores/{self.store.slug}/checkout/khalti-verify/",
+            {"pidx": "pidx_test", "order_id": True},
+            format="json",
+        )
+        self.assertEqual(verify_bool.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_store_create_and_settings_harden_null_fields_lengths_emails_and_newlines(self):
+        ok_nulls = self.client.post(
+            "/api/stores/create/",
+            {
+                "name": "Clean Store",
+                "slug": "audit90-clean",
+                "category": None,
+                "city": None,
+                "province": None,
+                "tagline": None,
+                "contact_phone": None,
+                "contact_email": None,
+                "support_email": None,
+                "address": None,
+                "story_headline": None,
+                "about_text": None,
+            },
+            format="json",
+        )
+        self.assertEqual(ok_nulls.status_code, status.HTTP_201_CREATED, ok_nulls.content)
+
+        bad_newline = self.client.post(
+            "/api/stores/create/",
+            {"name": "Cafe\r\nBcc: attacker@evil.com", "slug": "audit90-nl"},
+            format="json",
+        )
+        self.assertEqual(bad_newline.status_code, status.HTTP_400_BAD_REQUEST)
+
+        too_long_name = self.client.post(
+            "/api/stores/create/",
+            {"name": "A" * 121, "slug": "audit90-long"},
+            format="json",
+        )
+        self.assertEqual(too_long_name.status_code, status.HTTP_400_BAD_REQUEST)
+
+        bad_email = self.client.post(
+            "/api/stores/create/",
+            {"name": "Email Test", "slug": "audit90-email", "contact_email": "not-an-email"},
+            format="json",
+        )
+        self.assertEqual(bad_email.status_code, status.HTTP_400_BAD_REQUEST)
+
+        settings_newline = self.client.patch(
+            f"/api/merchant/stores/{self.store.slug}/settings/",
+            {"name": "Store\nInjected: header"},
+            format="json",
+        )
+        self.assertEqual(settings_newline.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("name", settings_newline.json())
+
+    def test_product_create_atomicity_and_validation(self):
+        url = f"/api/merchant/stores/{self.store.slug}/products/"
+
+        bad_stock = self.client.post(
+            url,
+            {
+                "name": "Orphan Check",
+                "initial_price_minor": 150000,
+                "initial_track_inventory": True,
+                "initial_stock_quantity": "not-an-int",
+            },
+            format="json",
+        )
+        self.assertEqual(bad_stock.status_code, status.HTTP_400_BAD_REQUEST)
+        with TenantDatabaseContext(self.store.id):
+            self.assertEqual(
+                Product.objects.for_store(self.store).filter(name="Orphan Check").count(),
+                0,
+            )
+
+        for invalid_price in (-1, 2_147_483_648):
+            bad_price = self.client.post(
+                url,
+                {"name": "Bad Price Check", "initial_price_minor": invalid_price},
+                format="json",
+            )
+            self.assertEqual(bad_price.status_code, status.HTTP_400_BAD_REQUEST)
+        with TenantDatabaseContext(self.store.id):
+            self.assertEqual(
+                Product.objects.for_store(self.store).filter(name="Bad Price Check").count(),
+                0,
+            )
+
+        bad_label = self.client.post(
+            url,
+            {
+                "name": "Long Label Check",
+                "initial_price_minor": 150000,
+                "initial_variant_label": "L" * 65,
+            },
+            format="json",
+        )
+        self.assertEqual(bad_label.status_code, status.HTTP_400_BAD_REQUEST)
+
+        null_label = self.client.post(
+            url,
+            {
+                "name": "A" * 120,
+                "initial_price_minor": 150000,
+                "initial_variant_label": None,
+            },
+            format="json",
+        )
+        self.assertEqual(null_label.status_code, status.HTTP_201_CREATED, null_label.content)
+        payload = null_label.json()
+        self.assertLessEqual(len(payload["slug"]), 80)
+        with TenantDatabaseContext(self.store.id):
+            variant = Variant.objects.for_store(self.store).get(product_id=payload["id"])
+            self.assertEqual(variant.label, "Standard")
+
+    def test_discount_create_accepts_naive_iso_datetime_without_500(self):
+        res = self.client.post(
+            f"/api/merchant/stores/{self.store.slug}/discounts/",
+            {
+                "code": "NAIVE90",
+                "discount_type": "PERCENTAGE",
+                "value": 10,
+                "expires_at": "2030-12-31T23:59:59",
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.content)
+        self.assertFalse(res.json()["is_expired"])
+
+
 
 
 

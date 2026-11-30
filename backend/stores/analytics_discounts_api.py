@@ -438,6 +438,8 @@ def build_slice6_views(StoreMerchantMixin):
                         dt = timezone.make_aware(datetime.combine(d, time(23, 59, 59)))
                 if dt is None:
                     return Response({"error": "Invalid expires_at date/datetime format."}, status=status.HTTP_400_BAD_REQUEST)
+                if timezone.is_naive(dt):
+                    dt = timezone.make_aware(dt)
                 expires_at = dt
 
             description = str(request.data.get("description") or "").strip()[:160]

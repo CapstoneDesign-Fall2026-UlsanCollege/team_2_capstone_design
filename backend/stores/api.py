@@ -250,7 +250,23 @@ class StoreScopedSerializerMixin(serializers.ModelSerializer):
 MAX_CHECKOUT_ITEMS = 100
 MAX_CHECKOUT_ITEM_QUANTITY = 999
 MAX_DB_POSITIVE_INT = 2_147_483_647
+MAX_DB_BIGINT = 9_223_372_036_854_775_807
 MAX_SMALL_INT = 32767
+LIST_PAGE_MAX = 100_000
+
+
+def _parse_db_id(raw_val):
+    """Parse a positive 64-bit ASCII integer ID without accepting booleans, Unicode digits, or overflow values."""
+    if isinstance(raw_val, bool):
+        return None
+    if isinstance(raw_val, int):
+        return raw_val if 1 <= raw_val <= MAX_DB_BIGINT else None
+    if isinstance(raw_val, str):
+        stripped = raw_val.strip()
+        if stripped and stripped.isascii() and stripped.isdigit():
+            val = int(stripped)
+            return val if 1 <= val <= MAX_DB_BIGINT else None
+    return None
 
 
 def _sync_tracked_variant_stock_flag(validated_data: dict, request_data, instance=None) -> None:
@@ -571,7 +587,7 @@ def _page_params(request, default=LIST_PAGE_SIZE_DEFAULT, max_size=LIST_PAGE_SIZ
             return fallback
         return value
 
-    page = max(1, _int(request.query_params.get("page"), 1))
+    page = min(max(1, _int(request.query_params.get("page"), 1)), LIST_PAGE_MAX)
     page_size = _int(request.query_params.get("page_size"), default)
     page_size = min(max(1, page_size), max_size)
     return page, page_size, (page - 1) * page_size
@@ -629,8 +645,9 @@ class StorePublicProductDetailView(StorePublicMixin, APIView):
             )
         )
         clean_ref = str(product_ref).strip()
-        if clean_ref.isdigit():
-            product = base_qs.filter(Q(id=int(clean_ref)) | Q(slug__iexact=clean_ref)).first()
+        parsed_id = _parse_db_id(clean_ref)
+        if parsed_id is not None:
+            product = base_qs.filter(Q(id=parsed_id) | Q(slug__iexact=clean_ref)).first()
         else:
             product = base_qs.filter(slug__iexact=clean_ref).first()
         if not product:
@@ -701,8 +718,8 @@ class StorePublicOrderDetailView(StorePublicMixin, APIView):
             uuid_token = uuid.UUID(str(order_id))
             order = base_qs.filter(token=uuid_token).first()
         except ValueError:
-            try:
-                oid = int(order_id)
+            oid = _parse_db_id(order_id)
+            if oid is not None:
                 if token_param:
                     try:
                         param_uuid = uuid.UUID(token_param)
@@ -711,8 +728,6 @@ class StorePublicOrderDetailView(StorePublicMixin, APIView):
                         pass
                 elif request.user.is_authenticated:
                     order = base_qs.filter(id=oid, customer__user=request.user).first()
-            except ValueError:
-                pass
 
         if not order:
             raise Http404('Order not found.')
@@ -948,8 +963,8 @@ class StorePublicOrderPayView(StorePublicMixin, APIView):
                 uuid_token = uuid.UUID(str(order_id))
                 order = qs.filter(token=uuid_token).first()
             except ValueError:
-                try:
-                    oid = int(order_id)
+                oid = _parse_db_id(order_id)
+                if oid is not None:
                     if token_param:
                         try:
                             param_uuid = uuid.UUID(token_param)
@@ -958,8 +973,6 @@ class StorePublicOrderPayView(StorePublicMixin, APIView):
                             pass
                     elif request.user.is_authenticated:
                         order = qs.filter(id=oid, customer__user=request.user).first()
-                except ValueError:
-                    pass
 
             if not order:
                 raise Http404("Order not found.")
@@ -1783,9 +1796,8 @@ class StoreKhaltiVerifyView(StorePublicMixin, APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        try:
-            oid = int(raw_order_id)
-        except (TypeError, ValueError):
+        oid = _parse_db_id(raw_order_id)
+        if oid is None:
             return Response(
                 {"error": "Invalid order_id."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -2172,12 +2184,16 @@ class MerchantStoreSettingsView(StoreMerchantMixin, APIView):
 
         pending_name = None
         if "name" in data:
-            raw_name = str(data["name"] or "").strip()
-            if raw_name:
-                if len(raw_name) > 120:
-                    field_errors["name"] = ["Store name cannot exceed 120 characters."]
-                else:
-                    pending_name = raw_name
+            raw_name_unstripped = "" if data["name"] is None else str(data["name"])
+            if any(ch in raw_name_unstripped for ch in ("\r", "\n", "\x00")):
+                field_errors["name"] = ["Store name cannot contain line breaks or control characters."]
+            else:
+                raw_name = raw_name_unstripped.strip()
+                if raw_name:
+                    if len(raw_name) > 120:
+                        field_errors["name"] = ["Store name cannot exceed 120 characters."]
+                    else:
+                        pending_name = raw_name
 
         pending_tagline = None
         if "tagline" in data:
@@ -2545,13 +2561,28 @@ class MerchantProductListCreateView(StoreMerchantMixin, APIView):
         if "slug" not in data or not str(data.get("slug") or "").strip():
             from django.utils.text import slugify
             name = data.get("name", "")
-            base_slug = slugify(name) or "item"
+            base_slug = (slugify(str(name or "")) or "item")[:72]
             candidate = base_slug
             idx = 1
             while Product.objects.for_store(self.store).filter(slug=candidate).exists():
-                candidate = f"{base_slug}-{idx}"
+                suffix = f"-{idx}"
+                candidate = f"{base_slug[:80 - len(suffix)]}{suffix}"
                 idx += 1
             data["slug"] = candidate
+
+        def _parse_nonneg_int(raw_val, max_val, label):
+            if isinstance(raw_val, bool) or (
+                isinstance(raw_val, float)
+                and (not math.isfinite(raw_val) or not raw_val.is_integer())
+            ):
+                return None, Response({"error": label}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                val = int(raw_val)
+            except (ValueError, TypeError):
+                return None, Response({"error": label}, status=status.HTTP_400_BAD_REQUEST)
+            if val < 0 or val > max_val:
+                return None, Response({"error": label}, status=status.HTTP_400_BAD_REQUEST)
+            return val, None
 
         initial_price_minor = None
         if "initial_price_minor" in data:
@@ -2568,6 +2599,7 @@ class MerchantProductListCreateView(StoreMerchantMixin, APIView):
                 try:
                     initial_price_minor = int(raw_initial_price)
                 except (ValueError, TypeError):
+                    # Preserve Issue #63 contract: non-numeric strings fall back to 0-variant product creation.
                     initial_price_minor = None
                 if initial_price_minor is not None and (
                     initial_price_minor < 0 or initial_price_minor > MAX_DB_POSITIVE_INT
@@ -2576,6 +2608,43 @@ class MerchantProductListCreateView(StoreMerchantMixin, APIView):
                         {"error": "Initial price must be a non-negative integer within range."},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
+
+        initial_track = False
+        initial_qty = 0
+        initial_thresh = 5
+        initial_variant_label = "Standard"
+        if initial_price_minor is not None:
+            raw_track = data.get("initial_track_inventory", False)
+            if isinstance(raw_track, bool):
+                initial_track = raw_track
+            elif isinstance(raw_track, str):
+                initial_track = raw_track.strip().lower() in ("true", "1", "yes")
+
+            if "initial_stock_quantity" in data and data["initial_stock_quantity"] not in (None, ""):
+                initial_qty, err_resp = _parse_nonneg_int(
+                    data["initial_stock_quantity"],
+                    MAX_DB_POSITIVE_INT,
+                    "Initial stock quantity must be a non-negative integer within 0..2,147,483,647.",
+                )
+                if err_resp is not None:
+                    return err_resp
+
+            if "initial_low_stock_threshold" in data and data["initial_low_stock_threshold"] not in (None, ""):
+                initial_thresh, err_resp = _parse_nonneg_int(
+                    data["initial_low_stock_threshold"],
+                    MAX_SMALL_INT,
+                    "Low stock threshold must be a non-negative integer within 0..32,767.",
+                )
+                if err_resp is not None:
+                    return err_resp
+
+            raw_label = data.get("initial_variant_label")
+            initial_variant_label = (str(raw_label).strip() if raw_label is not None else "") or "Standard"
+            if len(initial_variant_label) > 64:
+                return Response(
+                    {"error": "Initial variant label cannot exceed 64 characters."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         serializer = ProductSerializer(data=data)
         serializer.is_valid(raise_exception=True)
@@ -2587,81 +2656,43 @@ class MerchantProductListCreateView(StoreMerchantMixin, APIView):
         try:
             with transaction.atomic():
                 product = serializer.save(store=self.store)
+                if initial_price_minor is not None:
+                    initial_in_stock = True if not initial_track else (initial_qty > 0)
+                    idx = 1
+                    base_sku = f"{self.store.slug.upper()[:4]}-{product.id}"
+                    candidate_sku = f"{base_sku}-{idx:02d}"
+                    while Variant.objects.for_store(self.store).filter(sku=candidate_sku).exists():
+                        idx += 1
+                        candidate_sku = f"{base_sku}-{idx:02d}"
+                    Variant.objects.create(
+                        store=self.store,
+                        product=product,
+                        sku=candidate_sku,
+                        label=initial_variant_label,
+                        price_minor=initial_price_minor,
+                        allow_one_time=product.allow_one_time,
+                        in_stock=initial_in_stock,
+                        track_inventory=initial_track,
+                        stock_quantity=initial_qty,
+                        low_stock_threshold=initial_thresh,
+                        is_active=True,
+                    )
+
+                MerchantAuditLog.objects.create(
+                    store=self.store,
+                    actor=request.user,
+                    action="PRODUCT_CREATE",
+                    entity_type="Product",
+                    entity_id=str(product.id),
+                    details={"name": product.name, "slug": product.slug},
+                    ip_address=get_client_ip(request),
+                )
         except IntegrityError:
             return Response(
                 {"slug": ["A product with this slug already exists in this store."]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if initial_price_minor is not None:
-            raw_track = data.get("initial_track_inventory", False)
-            if isinstance(raw_track, bool):
-                initial_track = raw_track
-            elif isinstance(raw_track, str):
-                initial_track = raw_track.strip().lower() in ("true", "1", "yes")
-            else:
-                initial_track = False
-
-            initial_qty = 0
-            if "initial_stock_quantity" in data and data["initial_stock_quantity"] not in (None, ""):
-                try:
-                    initial_qty = int(data["initial_stock_quantity"])
-                except (ValueError, TypeError):
-                    return Response(
-                        {"error": "Initial stock quantity must be a non-negative integer."},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-                if initial_qty < 0 or initial_qty > MAX_DB_POSITIVE_INT:
-                    return Response(
-                        {"error": "Initial stock quantity must be within 0..2,147,483,647."},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-
-            initial_thresh = 5
-            if "initial_low_stock_threshold" in data and data["initial_low_stock_threshold"] not in (None, ""):
-                try:
-                    initial_thresh = int(data["initial_low_stock_threshold"])
-                except (ValueError, TypeError):
-                    return Response(
-                        {"error": "Low stock threshold must be a non-negative integer."},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-                if initial_thresh < 0 or initial_thresh > MAX_SMALL_INT:
-                    return Response(
-                        {"error": "Low stock threshold must be within 0..32,767."},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-
-            initial_in_stock = True if not initial_track else (initial_qty > 0)
-            idx = 1
-            base_sku = f"{self.store.slug.upper()[:4]}-{product.id}"
-            candidate_sku = f"{base_sku}-{idx:02d}"
-            while Variant.objects.for_store(self.store).filter(sku=candidate_sku).exists():
-                idx += 1
-                candidate_sku = f"{base_sku}-{idx:02d}"
-            Variant.objects.create(
-                store=self.store,
-                product=product,
-                sku=candidate_sku,
-                label=data.get("initial_variant_label", "Standard"),
-                price_minor=initial_price_minor,
-                allow_one_time=product.allow_one_time,
-                in_stock=initial_in_stock,
-                track_inventory=initial_track,
-                stock_quantity=initial_qty,
-                low_stock_threshold=initial_thresh,
-                is_active=True,
-            )
-
-        MerchantAuditLog.objects.create(
-            store=self.store,
-            actor=request.user,
-            action="PRODUCT_CREATE",
-            entity_type="Product",
-            entity_id=str(product.id),
-            details={"name": product.name, "slug": product.slug},
-            ip_address=get_client_ip(request),
-        )
         return Response(ProductSerializer(product).data, status=status.HTTP_201_CREATED)
 
 
@@ -3434,26 +3465,69 @@ class StoreCreateView(APIView):
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
 
-        name = str(request.data.get("name") or "").strip()
-        slug = str(request.data.get("slug") or "").strip().lower()
-        theme_preset = str(request.data.get("theme_preset") or "editorial-warm").strip()
+        def _clean_str(key, default=""):
+            raw = request.data.get(key)
+            return str(raw).strip() if raw is not None else default
+
+        raw_name_val = request.data.get("name")
+        raw_name_unstripped = "" if raw_name_val is None else str(raw_name_val)
+        if any(ch in raw_name_unstripped for ch in ("\r", "\n", "\x00")):
+            return Response(
+                {"error": "Store name cannot contain line breaks or control characters."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        name = raw_name_unstripped.strip()
+        slug = _clean_str("slug").lower()
+        theme_preset = _clean_str("theme_preset") or "editorial-warm"
         if theme_preset not in [c[0] for c in Store.THEME_PRESET_CHOICES]:
             return Response({"error": "Invalid theme preset."}, status=status.HTTP_400_BAD_REQUEST)
-        category = request.data.get("category", "").strip()[:64]
-        city = request.data.get("city", "").strip() or "Kathmandu"
-        province = request.data.get("province", "").strip() or "Bagmati"
-        tagline = request.data.get("tagline", "").strip()
-        contact_phone = request.data.get("contact_phone", "").strip()
-        contact_email = request.data.get("contact_email", "").strip() or (request.user.email if request.user.is_authenticated else "")
-        address = request.data.get("address", "").strip() or f"{city}, {province}, Nepal"
-        story_headline = request.data.get("story_headline", "").strip() or f"Welcome to {name}"
-        about_text = request.data.get("about_text", "").strip() or (
+        category = _clean_str("category")[:64]
+        city = _clean_str("city") or "Kathmandu"
+        province = _clean_str("province") or "Bagmati"
+        tagline = _clean_str("tagline")
+        contact_phone = _clean_str("contact_phone")
+        contact_email = _clean_str("contact_email") or (request.user.email if request.user.is_authenticated else "")
+        support_email = _clean_str("support_email") or contact_email
+        address = _clean_str("address") or f"{city}, {province}, Nepal"[:255]
+        story_headline = _clean_str("story_headline") or f"Welcome to {name}"[:240]
+        about_text = _clean_str("about_text") or (
             f"Founded with a passion for authentic quality and local craftsmanship, {name} brings carefully crafted products "
             f"from artisans and producers directly to discerning customers."
         )
 
         if not name:
             return Response({"error": "Store name is required."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(name) > 120:
+            return Response({"error": "Store name cannot exceed 120 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(tagline) > 200:
+            return Response({"error": "Tagline cannot exceed 200 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(city) > 64:
+            return Response({"error": "City cannot exceed 64 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(province) > 64:
+            return Response({"error": "Province cannot exceed 64 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(contact_phone) > 16:
+            return Response({"error": "Contact phone cannot exceed 16 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(address) > 255:
+            return Response({"error": "Address cannot exceed 255 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(story_headline) > 240:
+            return Response({"error": "Story headline cannot exceed 240 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(about_text) > 5000:
+            return Response({"error": "About text cannot exceed 5000 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        for email_label, email_val in (("contact_email", contact_email), ("support_email", support_email)):
+            if email_val:
+                if len(email_val) > 254:
+                    return Response(
+                        {"error": f"{email_label} cannot exceed 254 characters."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                try:
+                    validate_email(email_val)
+                except ValidationError:
+                    return Response(
+                        {"error": f"Enter a valid email address for {email_label}."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
         if not slug:
             return Response({"error": "Store slug is required."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -3528,7 +3602,7 @@ class StoreCreateView(APIView):
                     banner_url=banner_url,
                     contact_phone=contact_phone,
                     contact_email=contact_email,
-                    support_email=str(request.data.get("support_email", "")).strip() or contact_email,
+                    support_email=support_email,
                     address=address,
                     story_headline=story_headline,
                     about_text=about_text,
