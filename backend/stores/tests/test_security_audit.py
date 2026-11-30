@@ -509,6 +509,25 @@ class StaffInvitePiiAuditTests(APITestCase):
         self.blank_victim.refresh_from_db()
         self.assertEqual(self.blank_victim.full_name, "")
 
+        # Subsequent GET /staff/ and PATCH /staff/<id>/ must also redact victim's stored PII.
+        get_res = self.client.get(f"/api/merchant/stores/{self.store.slug}/staff/")
+        self.assertEqual(get_res.status_code, status.HTTP_200_OK, get_res.content)
+        by_email = {m["email"]: m for m in get_res.json()["members"]}
+        self.assertEqual(by_email[self.owner.email]["full_name"], "Owner 76")
+        self.assertEqual(by_email[self.victim.email]["phone"], "")
+        self.assertEqual(by_email[self.victim.email]["full_name"], "victim76")
+        self.assertNotIn("Victim Secret Name", str(get_res.json()))
+        self.assertNotIn("9801112233", str(get_res.json()))
+
+        patch_res = self.client.patch(
+            f"/api/merchant/stores/{self.store.slug}/staff/{data['id']}/",
+            {"role": "OWNER"},
+            format="json",
+        )
+        self.assertEqual(patch_res.status_code, status.HTTP_200_OK, patch_res.content)
+        self.assertEqual(patch_res.json()["full_name"], "victim76")
+        self.assertNotIn("Victim Secret Name", str(patch_res.json()))
+
 
 class KhaltiLockReleaseAuditTests(APITransactionTestCase):
     """Issue #77: ensure no DB transaction or row lock is held across outbound Khalti HTTP calls."""

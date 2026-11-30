@@ -575,10 +575,15 @@ def build_slice6_views(StoreMerchantMixin):
                     "id": m.id,
                     "user_id": m.user_id,
                     "email": m.user.email,
-                    "full_name": m.user.full_name or m.user.email.split("@")[0],
+                    # Do not expose another platform user's stored profile full_name or phone across stores.
+                    "full_name": (
+                        (m.user.full_name or m.user.email.split("@")[0])
+                        if m.user_id == request.user.id
+                        else m.user.email.split("@")[0]
+                    ),
                     "phone": (
                         (getattr(m.user, "phone", "") or "")
-                        if (self.member_role == "OWNER" or m.user_id == request.user.id)
+                        if m.user_id == request.user.id
                         else ""
                     ),
                     "role": m.role,
@@ -717,7 +722,11 @@ def build_slice6_views(StoreMerchantMixin):
                 "id": m.id,
                 "user_id": m.user_id,
                 "email": m.user.email,
-                "full_name": m.user.full_name or m.user.email.split("@")[0],
+                "full_name": (
+                    (m.user.full_name or m.user.email.split("@")[0])
+                    if m.user_id == request.user.id
+                    else m.user.email.split("@")[0]
+                ),
                 "role": m.role,
                 "is_current_user": m.user_id == request.user.id,
                 "created_at": m.created_at.isoformat(),
