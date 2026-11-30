@@ -2098,6 +2098,32 @@ class MerchantStoreOverviewView(StoreMerchantMixin, APIView):
         })
 
 
+def _is_valid_store_theme_media_url(candidate: str, *, store_id: int, cloud_name: str, allow_local: bool) -> bool:
+    """Validate that a theme banner/logo URL is <= 200 chars and belongs strictly to this store's theme path."""
+    if not candidate or len(candidate) > 200:
+        return False
+    parsed = urlparse(candidate)
+    if parsed.query or parsed.fragment or ".." in parsed.path or "\\" in parsed.path:
+        return False
+    if (
+        cloud_name
+        and parsed.scheme == "https"
+        and parsed.netloc == "res.cloudinary.com"
+        and parsed.path.startswith(f"/{cloud_name}/image/upload/")
+        and f"/shopcraft/stores/{store_id}_" in parsed.path
+    ):
+        return True
+    if (
+        allow_local
+        and not parsed.scheme
+        and not parsed.netloc
+        and parsed.path.startswith(f"/uploads/stores/{store_id}_")
+        and "/theme/" in parsed.path
+    ):
+        return True
+    return False
+
+
 class MerchantStoreSettingsView(StoreMerchantMixin, APIView):
     def get(self, request, store_slug):
         data = StorePublicSerializer(self.store).data
@@ -2216,35 +2242,29 @@ class MerchantStoreSettingsView(StoreMerchantMixin, APIView):
             candidate_banner = str(data["banner_url"] or "").strip()
             if candidate_banner != (store.banner_url or "").strip():
                 banner_changed = True
-                if candidate_banner:
-                    valid_cdn = False
-                    expected_cdn_prefix = f"https://res.cloudinary.com/{cloud_name}/" if cloud_name else ""
-                    expected_store_folder = f"shopcraft/stores/{store.id}_"
-
-                    if cloud_name and candidate_banner.startswith(expected_cdn_prefix) and expected_store_folder in candidate_banner:
-                        valid_cdn = True
-                    elif allow_local and candidate_banner.startswith("/uploads/stores/") and expected_store_folder in candidate_banner:
-                        valid_cdn = True
-
-                    if not valid_cdn:
-                        field_errors["banner_url"] = ["Hero cover image URL must be hosted on our CDN within your store's folder."]
+                if candidate_banner and not _is_valid_store_theme_media_url(
+                    candidate_banner,
+                    store_id=store.id,
+                    cloud_name=cloud_name,
+                    allow_local=allow_local,
+                ):
+                    field_errors["banner_url"] = [
+                        "Hero cover image URL must be hosted on our CDN within your store's folder (max 200 chars)."
+                    ]
 
         if "logo_url" in data:
             candidate_logo = str(data["logo_url"] or "").strip()
             if candidate_logo != (store.logo_url or "").strip():
                 logo_changed = True
-                if candidate_logo:
-                    valid_cdn = False
-                    expected_cdn_prefix = f"https://res.cloudinary.com/{cloud_name}/" if cloud_name else ""
-                    expected_store_folder = f"shopcraft/stores/{store.id}_"
-
-                    if cloud_name and candidate_logo.startswith(expected_cdn_prefix) and expected_store_folder in candidate_logo:
-                        valid_cdn = True
-                    elif allow_local and candidate_logo.startswith("/uploads/stores/") and expected_store_folder in candidate_logo:
-                        valid_cdn = True
-
-                    if not valid_cdn:
-                        field_errors["logo_url"] = ["Store logo URL must be hosted on our CDN within your store's folder."]
+                if candidate_logo and not _is_valid_store_theme_media_url(
+                    candidate_logo,
+                    store_id=store.id,
+                    cloud_name=cloud_name,
+                    allow_local=allow_local,
+                ):
+                    field_errors["logo_url"] = [
+                        "Store logo URL must be hosted on our CDN within your store's folder (max 200 chars)."
+                    ]
 
         for email_field in ("contact_email", "support_email"):
             if email_field in data:

@@ -1222,6 +1222,73 @@ class KhaltiStateIntegrityAuditTests(APITransactionTestCase):
             self.assertEqual(order.status, "PENDING_PAYMENT")
 
 
+class ThemeMediaUrlValidationAuditTests(APITestCase):
+    """Issue #86: block query-string CDN bypass, accept local theme paths, and enforce 200-char limit."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user("audit86-owner@example.com", full_name="Owner 86")
+        cls.store = Store.objects.create(slug="audit86-shop", name="Audit 86 Shop", is_active=True)
+        cls.other_store = Store.objects.create(slug="audit86-other", name="Other 86 Shop", is_active=True)
+        with TenantDatabaseContext(cls.store.id):
+            StoreMembership.objects.create(store=cls.store, user=cls.owner, role="OWNER")
+
+    def setUp(self):
+        self.client.force_authenticate(user=self.owner)
+
+    def test_theme_url_blocks_query_bypass_and_overflow_while_allowing_local_theme(self):
+        from django.test import override_settings
+
+        url = f"/api/merchant/stores/{self.store.slug}/settings/"
+        with override_settings(
+            ALLOW_LOCAL_MEDIA_UPLOADS=True,
+            CLOUDINARY_CLOUD_NAME="demo-cloud",
+        ):
+            # Query-string bypass attempting to reference another store's folder -> 400
+            bypass = self.client.patch(
+                url,
+                {
+                    "banner_url": (
+                        f"https://res.cloudinary.com/demo-cloud/image/upload/v1/shopcraft/stores/"
+                        f"{self.other_store.id}_other/theme/a.jpg?x=shopcraft/stores/{self.store.id}_"
+                    )
+                },
+                format="json",
+            )
+            self.assertEqual(bypass.status_code, status.HTTP_400_BAD_REQUEST, bypass.content)
+            self.assertIn("banner_url", bypass.json())
+
+            # Exceeds 200 chars -> clean 400 instead of DB 500
+            too_long = self.client.patch(
+                url,
+                {
+                    "logo_url": (
+                        f"https://res.cloudinary.com/demo-cloud/image/upload/v1/shopcraft/stores/"
+                        f"{self.store.id}_audit86-shop/theme/{'a' * 160}.png"
+                    )
+                },
+                format="json",
+            )
+            self.assertEqual(too_long.status_code, status.HTTP_400_BAD_REQUEST, too_long.content)
+            self.assertIn("logo_url", too_long.json())
+
+            # Local uploaded theme path succeeds
+            local_path = f"/uploads/stores/{self.store.id}_audit86-shop/theme/store_{self.store.id}_hero.jpg"
+            ok_local = self.client.patch(url, {"banner_url": local_path}, format="json")
+            self.assertEqual(ok_local.status_code, status.HTTP_200_OK, ok_local.content)
+            self.assertEqual(ok_local.json()["banner_url"], local_path)
+
+            # Valid Cloudinary URL succeeds
+            cloud_path = (
+                f"https://res.cloudinary.com/demo-cloud/image/upload/v1/shopcraft/stores/"
+                f"{self.store.id}_audit86-shop/theme/logo.webp"
+            )
+            ok_cloud = self.client.patch(url, {"logo_url": cloud_path}, format="json")
+            self.assertEqual(ok_cloud.status_code, status.HTTP_200_OK, ok_cloud.content)
+            self.assertEqual(ok_cloud.json()["logo_url"], cloud_path)
+
+
+
 
 
 
