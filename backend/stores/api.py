@@ -864,7 +864,7 @@ def _release_expired_pending_orders(
     qs = Order.objects.for_store(store).filter(
         status="PENDING_PAYMENT",
         payment_status="UNPAID",
-        created_at__lt=cutoff,
+        updated_at__lt=cutoff,
     )
     if exclude_order_id is not None:
         qs = qs.exclude(id=exclude_order_id)
@@ -1056,7 +1056,11 @@ class StorePublicOrderPayView(StorePublicMixin, APIView):
         except Exception:
             with TenantDatabaseContext(self.store.id):
                 locked_order = Order.objects.for_store(self.store).select_for_update().filter(id=order_id_val).first()
-                if locked_order:
+                if (
+                    locked_order
+                    and locked_order.status == "PENDING_PAYMENT"
+                    and locked_order.payment_status == "UNPAID"
+                ):
                     _release_order_discount(self.store, locked_order)
                     _release_order_inventory(self.store, locked_order)
                     locked_order.status = "PAYMENT_FAILED"
@@ -1074,7 +1078,21 @@ class StorePublicOrderPayView(StorePublicMixin, APIView):
 
         # Phase 2: persist Khalti reference or release reservation on gateway error.
         with TenantDatabaseContext(self.store.id):
-            locked_order = Order.objects.for_store(self.store).select_for_update().get(id=order_id_val)
+            locked_order = Order.objects.for_store(self.store).select_for_update().filter(id=order_id_val).first()
+            if (
+                not locked_order
+                or locked_order.status != "PENDING_PAYMENT"
+                or locked_order.payment_status != "UNPAID"
+            ):
+                return Response(
+                    {
+                        "error": "Order payment state changed while contacting Khalti.",
+                        "order_id": order_id_val,
+                        "status": locked_order.status if locked_order else None,
+                        "payment_status": locked_order.payment_status if locked_order else None,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
             if gw_err or not pidx or not payment_url:
                 _release_order_discount(self.store, locked_order)
                 _release_order_inventory(self.store, locked_order)
@@ -1634,7 +1652,11 @@ class StoreCheckoutPlaceView(StorePublicMixin, APIView):
         except Exception:
             with TenantDatabaseContext(self.store.id):
                 locked_order = Order.objects.for_store(self.store).select_for_update().filter(id=order_id_val).first()
-                if locked_order:
+                if (
+                    locked_order
+                    and locked_order.status == "PENDING_PAYMENT"
+                    and locked_order.payment_status == "UNPAID"
+                ):
                     _release_order_discount(self.store, locked_order)
                     _release_order_inventory(self.store, locked_order)
                     locked_order.delete()
@@ -1642,7 +1664,21 @@ class StoreCheckoutPlaceView(StorePublicMixin, APIView):
 
         # Phase 2: attach payment reference or release reservation & delete draft order on failure.
         with TenantDatabaseContext(self.store.id):
-            locked_order = Order.objects.for_store(self.store).select_for_update().get(id=order_id_val)
+            locked_order = Order.objects.for_store(self.store).select_for_update().filter(id=order_id_val).first()
+            if (
+                not locked_order
+                or locked_order.status != "PENDING_PAYMENT"
+                or locked_order.payment_status != "UNPAID"
+            ):
+                return Response(
+                    {
+                        "error": "Order payment state changed while contacting Khalti.",
+                        "order_id": order_id_val,
+                        "status": locked_order.status if locked_order else None,
+                        "payment_status": locked_order.payment_status if locked_order else None,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
             if gw_err or not pidx or not payment_url:
                 _release_order_discount(self.store, locked_order)
                 _release_order_inventory(self.store, locked_order)
@@ -1780,7 +1816,7 @@ class StoreKhaltiVerifyView(StorePublicMixin, APIView):
                     "is_test": order.is_test,
                 })
 
-            if order.payment_method != "KHALTI" or order.payment_status != "UNPAID":
+            if order.payment_method != "KHALTI" or order.payment_status != "UNPAID" or order.status != "PENDING_PAYMENT":
                 payload = {
                     "error": "This order is not awaiting Khalti payment verification.",
                     "state": "failed",
@@ -1827,7 +1863,7 @@ class StoreKhaltiVerifyView(StorePublicMixin, APIView):
                     "is_test": order.is_test,
                 })
 
-            if order.payment_method != "KHALTI" or order.payment_status != "UNPAID":
+            if order.payment_method != "KHALTI" or order.payment_status != "UNPAID" or order.status != "PENDING_PAYMENT":
                 payload = {
                     "error": "This order is not awaiting Khalti payment verification.",
                     "state": "failed",

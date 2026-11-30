@@ -213,7 +213,8 @@ class ThrottlingAndOrderExpiryAuditTests(APITestCase):
                 line_total_minor=100000,
             )
             Order.objects.filter(id=cls.abandoned.id).update(
-                created_at=timezone.now() - timedelta(minutes=45)
+                created_at=timezone.now() - timedelta(minutes=45),
+                updated_at=timezone.now() - timedelta(minutes=45),
             )
 
     def setUp(self):
@@ -1080,6 +1081,146 @@ class DrfThrottleProxySpoofAuditTests(APITestCase):
                 )
                 expected = status.HTTP_429_TOO_MANY_REQUESTS if idx == 2 else status.HTTP_400_BAD_REQUEST
                 self.assertEqual(res.status_code, expected, res.content)
+
+
+class KhaltiStateIntegrityAuditTests(APITransactionTestCase):
+    """Issue #85: block cancelled Khalti resurrection, Phase-2 state overwrites, and retry expiry."""
+
+    def setUp(self):
+        cache.clear()
+        self.owner = User.objects.create_user("audit85-owner@example.com", full_name="Owner 85")
+        self.store = Store.objects.create(slug="audit85-shop", name="Audit 85 Shop", is_active=True)
+        self.store.set_khalti_secret_key("test_secret_key_audit85")
+        self.store.save(update_fields=["khalti_secret_key_encrypted"])
+        with TenantDatabaseContext(self.store.id):
+            StoreMembership.objects.create(store=self.store, user=self.owner, role="OWNER")
+            self.customer = Customer.objects.create(
+                store=self.store,
+                email="buyer85@example.com",
+                full_name="Buyer 85",
+                phone="9800000085",
+            )
+            self.product = Product.objects.create(
+                store=self.store,
+                name="Audit 85 Tea",
+                slug="audit-85-tea",
+                is_active=True,
+            )
+            self.variant = Variant.objects.create(
+                store=self.store,
+                product=self.product,
+                label="250g",
+                price_minor=100000,
+                stock_quantity=5,
+                in_stock=True,
+                track_inventory=True,
+            )
+
+    def _create_pending_order(self, order_num: str, pidx: str) -> Order:
+        with TenantDatabaseContext(self.store.id):
+            self.variant.stock_quantity -= 1
+            self.variant.save(update_fields=["stock_quantity"])
+            order = Order.objects.create(
+                store=self.store,
+                customer=self.customer,
+                order_number=order_num,
+                status="PENDING_PAYMENT",
+                payment_method="KHALTI",
+                payment_status="UNPAID",
+                payment_ref=pidx,
+                inventory_deducted=True,
+                subtotal_minor=100000,
+                total_minor=100000,
+                shipping_address_snapshot={"recipient_name": "Buyer 85", "phone": "9800000085"},
+            )
+            OrderItem.objects.create(
+                store=self.store,
+                order=order,
+                variant=self.variant,
+                product_name_snapshot="Audit 85 Tea",
+                variant_label_snapshot="250g",
+                unit_price_minor=100000,
+                quantity=1,
+                line_total_minor=100000,
+            )
+            return order
+
+    def test_cancelled_order_cannot_verify_to_paid(self):
+        order = self._create_pending_order("#K85-001", "pidx_cancel_85")
+        self.client.force_authenticate(user=self.owner)
+        cancel_res = self.client.post(
+            f"/api/merchant/stores/{self.store.slug}/orders/{order.id}/transition/",
+            {"to_status": "CANCELLED"},
+            format="json",
+        )
+        self.assertEqual(cancel_res.status_code, status.HTTP_200_OK, cancel_res.content)
+
+        self.client.logout()
+        with patch("stores.api.verify_khalti_epayment") as mock_verify:
+            ver_res = self.client.post(
+                f"/api/stores/{self.store.slug}/checkout/khalti-verify/",
+                {"pidx": "pidx_cancel_85", "order_id": order.id},
+                format="json",
+            )
+        self.assertEqual(ver_res.status_code, status.HTTP_409_CONFLICT, ver_res.content)
+        mock_verify.assert_not_called()
+        with TenantDatabaseContext(self.store.id):
+            order.refresh_from_db()
+            self.variant.refresh_from_db()
+            self.assertEqual(order.status, "CANCELLED")
+            self.assertEqual(self.variant.stock_quantity, 5)
+
+    def test_retried_order_uses_updated_at_and_phase2_respects_concurrent_paid_state(self):
+        from stores.api import _release_expired_pending_orders
+
+        order = self._create_pending_order("#K85-002", "pidx_retry_85")
+        with TenantDatabaseContext(self.store.id):
+            Order.objects.filter(id=order.id).update(
+                status="PAYMENT_FAILED",
+                payment_status="FAILED",
+                inventory_deducted=False,
+                created_at=timezone.now() - timedelta(hours=2),
+                updated_at=timezone.now() - timedelta(hours=2),
+            )
+            self.variant.stock_quantity = 5
+            self.variant.save(update_fields=["stock_quantity"])
+
+        def _simulate_concurrent_paid_then_gw_fail(*, store, order, khalti_body):
+            # Another callback marks order PAID while initiate HTTP call is in flight.
+            with TenantDatabaseContext(store.id):
+                Order.objects.for_store(store).filter(id=order.id).update(
+                    status="PAID",
+                    payment_status="PAID",
+                    inventory_deducted=True,
+                )
+                # Verify _release_expired_pending_orders does NOT expire fresh retry just before callback completes.
+            return None, None, False, "Khalti network timeout"
+
+        with patch("stores.api.initiate_khalti_epayment", side_effect=_simulate_concurrent_paid_then_gw_fail):
+            res_pay = self.client.post(
+                f"/api/stores/{self.store.slug}/public-orders/{order.token}/pay/",
+                {"payment_method": "KHALTI"},
+                format="json",
+            )
+        self.assertEqual(res_pay.status_code, status.HTTP_409_CONFLICT, res_pay.content)
+        with TenantDatabaseContext(self.store.id):
+            order.refresh_from_db()
+            self.variant.refresh_from_db()
+            self.assertEqual(order.status, "PAID")
+            self.assertEqual(order.payment_status, "PAID")
+            self.assertEqual(self.variant.stock_quantity, 4)
+
+            # A freshly retried PENDING_PAYMENT order with old created_at is not auto-expired.
+            Order.objects.filter(id=order.id).update(
+                status="PENDING_PAYMENT",
+                payment_status="UNPAID",
+                updated_at=timezone.now(),
+            )
+            released = _release_expired_pending_orders(self.store)
+            self.assertEqual(released, 0)
+            order.refresh_from_db()
+            self.assertEqual(order.status, "PENDING_PAYMENT")
+
 
 
 
