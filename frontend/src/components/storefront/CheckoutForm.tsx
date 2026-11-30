@@ -132,7 +132,7 @@ export function CheckoutForm({ store }: CheckoutFormProps) {
           }
 
           try {
-            const account = await fetchStorefrontAccount(store.slug);
+            const account = await fetchStorefrontAccount(store.slug, { lookupOnly: true });
             if (!mounted) return;
             const customerPhone = account.customer?.phone;
             if (customerPhone) {

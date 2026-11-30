@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { GET as getAuthMe, PATCH as patchAuthMe } from "../app/api/auth/me/route";
@@ -130,5 +132,16 @@ describe("/api/auth/me proxy (#87)", () => {
         process.env.DJANGO_API_ORIGIN = prevOrigin;
       }
     }
+  });
+});
+
+describe("CheckoutForm customer lookup (#89)", () => {
+  it("passes lookupOnly: true when prefilling checkout so browsing/entering checkout does not provision Customer records", () => {
+    const checkoutSource = readFileSync(
+      join(process.cwd(), "src/components/storefront/CheckoutForm.tsx"),
+      "utf8"
+    );
+    expect(checkoutSource).toContain("fetchStorefrontAccount(store.slug, { lookupOnly: true })");
+    expect(checkoutSource).not.toContain("fetchStorefrontAccount(store.slug)");
   });
 });
