@@ -5,9 +5,25 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Lock, Printer } from "lucide-react";
 import { PlatformReveal } from "@/components/platform/PlatformReveal";
+import { usePlatformSandbox } from "@/components/platform/PlatformSandboxContext";
 
-const SLIP_ORDERS = [
+interface SlipEntry {
+  key: string;
+  label: string;
+  id: string;
+  customer: string;
+  phone?: string;
+  ward: string;
+  province: string;
+  items: string;
+  badge: string;
+  paid: boolean;
+}
+
+const SLIP_ORDERS: SlipEntry[] = [
   {
+    key: "khalti",
+    label: "Khalti",
     id: "#HR-2026-0001",
     customer: "Aarav Shrestha",
     ward: "Ward 04, Kathmandu",
@@ -17,6 +33,8 @@ const SLIP_ORDERS = [
     paid: true,
   },
   {
+    key: "cod",
+    label: "COD",
     id: "#HR-1044",
     customer: "Sita Gurung",
     ward: "Ward 06, Kaski (Pokhara)",
@@ -25,18 +43,53 @@ const SLIP_ORDERS = [
     badge: "COLLECT CASH · Rs. 1,450",
     paid: false,
   },
-] as const;
+];
 
 export function DashboardMockupPreview() {
-  const [selectedIdx, setSelectedIdx] = useState(0);
-  const [printed, setPrinted] = useState(false);
+  const { resolvedSlug, sandboxOrder } = usePlatformSandbox();
+  const [selection, setSelection] = useState<{ key: string; sentAt: number | null }>({
+    key: "khalti",
+    sentAt: null,
+  });
+  const [printedFor, setPrintedFor] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
-  const order = SLIP_ORDERS[selectedIdx] ?? SLIP_ORDERS[0];
+
+  const allOrders: SlipEntry[] = sandboxOrder
+    ? [
+        {
+          key: "sandbox",
+          label: "Your test",
+          id: sandboxOrder.id,
+          customer: sandboxOrder.customer,
+          phone: sandboxOrder.phone,
+          ward: sandboxOrder.ward,
+          province: sandboxOrder.province,
+          items: sandboxOrder.items,
+          badge: sandboxOrder.badge,
+          paid: sandboxOrder.paid,
+        },
+        ...SLIP_ORDERS,
+      ]
+    : SLIP_ORDERS;
+
+  const activeKey =
+    sandboxOrder && selection.sentAt !== sandboxOrder.sentAt
+      ? "sandbox"
+      : selection.key;
+
+  const order = allOrders.find((item) => item.key === activeKey) ?? allOrders[0];
+  const currentSlipToken = `${order.key}:${order.badge}:${order.ward}`;
+  const printed = printedFor === currentSlipToken;
+
+  const selectOrder = (key: string) => {
+    setSelection({ key, sentAt: sandboxOrder?.sentAt ?? null });
+    setPrintedFor(null);
+  };
 
   return (
     <section
       id="orders"
-      className="py-20 sm:py-32 bg-paper-2 border-y border-line scroll-mt-16"
+      className="py-16 sm:py-24 bg-paper-2 border-y border-line scroll-mt-16"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
         <PlatformReveal className="max-w-[820px]">
@@ -57,7 +110,9 @@ export function DashboardMockupPreview() {
               <div className="flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 border-b border-line bg-card">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-2 border border-line px-3 py-1 font-mono text-[10.5px] text-ink-2 truncate max-w-[340px]">
                   <Lock className="w-3 h-3 text-accent shrink-0" />
-                  <span className="truncate">shopcraft.me/merchant/himalayan-roasters/orders</span>
+                  <span className="truncate">
+                    shopcraft.me/merchant/{resolvedSlug || "himalayan-roasters"}/orders
+                  </span>
                 </div>
                 <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-3 shrink-0">
                   Orders
@@ -76,16 +131,13 @@ export function DashboardMockupPreview() {
                 />
               </div>
               <div className="sm:hidden divide-y divide-line bg-card">
-                {SLIP_ORDERS.map((item, idx) => (
+                {allOrders.map((item) => (
                   <button
-                    key={item.id}
+                    key={item.key}
                     type="button"
-                    onClick={() => {
-                      setSelectedIdx(idx);
-                      setPrinted(false);
-                    }}
+                    onClick={() => selectOrder(item.key)}
                     className={`w-full p-3.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                      idx === selectedIdx ? "bg-paper-2" : "bg-card"
+                      item.key === order.key ? "bg-paper-2" : "bg-card"
                     }`}
                   >
                     <div className="min-w-0">
@@ -109,22 +161,19 @@ export function DashboardMockupPreview() {
             <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase text-ink-3">
               <span>Packing slip</span>
               <div className="flex items-center gap-1">
-                {SLIP_ORDERS.map((item, idx) => (
+                {allOrders.map((item) => (
                   <button
-                    key={item.id}
+                    key={item.key}
                     type="button"
-                    onClick={() => {
-                      setSelectedIdx(idx);
-                      setPrinted(false);
-                    }}
-                    aria-pressed={idx === selectedIdx}
+                    onClick={() => selectOrder(item.key)}
+                    aria-pressed={item.key === order.key}
                     className={`min-h-[44px] min-w-[44px] sm:min-h-[28px] sm:min-w-0 px-2.5 rounded-md text-[10px] font-mono tracking-normal transition-colors cursor-pointer ${
-                      idx === selectedIdx
+                      item.key === order.key
                         ? "bg-btn text-btn-ink font-semibold"
                         : "bg-paper-2 text-ink-2 hover:text-ink"
                     }`}
                   >
-                    {idx === 0 ? "Khalti" : "COD"}
+                    {item.label}
                   </button>
                 ))}
               </div>
@@ -132,7 +181,7 @@ export function DashboardMockupPreview() {
 
             <AnimatePresence mode="wait">
               <motion.div
-                key={order.id}
+                key={`${order.key}-${order.badge}-${order.ward}`}
                 initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
@@ -144,6 +193,9 @@ export function DashboardMockupPreview() {
                 <hr className="border-0 border-t border-dashed border-line-strong my-3" />
                 <div className="text-[12.5px] text-ink-2 leading-relaxed">
                   <p className="font-semibold text-ink">{order.customer}</p>
+                  {order.phone && (
+                    <p className="font-mono text-[11.5px] text-ink-2">{order.phone}</p>
+                  )}
                   <p>{order.ward}</p>
                   <p>{order.province}</p>
                 </div>
@@ -167,7 +219,7 @@ export function DashboardMockupPreview() {
 
                   <button
                     type="button"
-                    onClick={() => setPrinted(true)}
+                    onClick={() => setPrintedFor(currentSlipToken)}
                     aria-label="Preview packing slip print formatting"
                     className="min-h-[44px] sm:min-h-[32px] px-2.5 rounded-lg border border-line text-[11px] font-medium text-ink-2 hover:text-ink hover:bg-paper-2 inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                   >

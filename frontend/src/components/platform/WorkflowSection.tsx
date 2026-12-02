@@ -6,18 +6,23 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Palette, Store, Tag } from "lucide-react";
 import { PlatformReveal } from "@/components/platform/PlatformReveal";
 import { PLATFORM_STEPS } from "@/components/platform/platform-content";
+import {
+  WEIGHT_VARIANTS,
+  usePlatformSandbox,
+} from "@/components/platform/PlatformSandboxContext";
 import { STOREFRONT_THEMES } from "@/lib/storefront-themes";
 
 const STEP_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function WorkflowSection() {
+  const { resolvedSlug, activeVariant } = usePlatformSandbox();
   const [activeStep, setActiveStep] = useState(0);
   const reduceMotion = useReducedMotion();
 
   return (
     <section
       id="how-it-works"
-      className="py-20 sm:py-32 bg-paper scroll-mt-16"
+      className="py-16 sm:py-24 bg-paper scroll-mt-16"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
         <PlatformReveal className="max-w-[820px]">
@@ -129,7 +134,7 @@ export function WorkflowSection() {
                             <Store className="w-4 h-4" />
                           </span>
                           <span className="font-mono text-[13px] text-ink truncate">
-                            shopcraft.me/s/himalayan-roasters
+                            shopcraft.me/s/{resolvedSlug || "himalayan-roasters"}
                           </span>
                         </div>
                         <span className="inline-flex items-center gap-1 rounded-full bg-paid-bg text-paid-ink px-2.5 py-1 font-mono text-[10.5px] font-semibold shrink-0">
@@ -216,14 +221,30 @@ export function WorkflowSection() {
                             Gulmi Reserve Bourbon
                           </p>
                           <p className="font-mono text-[14px] text-ink-2 mt-0.5">
-                            Rs. 750
+                            {activeVariant.price}
                           </p>
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-line">
                         <div className="flex items-center gap-1.5 font-mono text-[11px] text-ink-2">
                           <Tag className="w-3.5 h-3.5 text-accent" />
-                          <span>Variants: 250g · 500g · 1kg</span>
+                          <span>
+                            Variants:{" "}
+                            {WEIGHT_VARIANTS.map((v, idx) => (
+                              <React.Fragment key={v.label}>
+                                {idx > 0 && " · "}
+                                <span
+                                  className={
+                                    v.label === activeVariant.label
+                                      ? "text-ink font-semibold"
+                                      : undefined
+                                  }
+                                >
+                                  {v.label}
+                                </span>
+                              </React.Fragment>
+                            ))}
+                          </span>
                         </div>
                         <span className="rounded-full bg-btn text-btn-ink px-3 py-1 text-[11px] font-semibold">
                           In stock

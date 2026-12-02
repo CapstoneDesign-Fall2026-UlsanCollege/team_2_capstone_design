@@ -1,10 +1,18 @@
+"use client";
+
 import React from "react";
 import { StoreNameForm } from "@/components/platform/StoreNameForm";
 import { PlatformReveal } from "@/components/platform/PlatformReveal";
+import { usePlatformSandbox } from "@/components/platform/PlatformSandboxContext";
 
 export function ClosingCtaSection() {
+  const { storeName, setStoreName } = usePlatformSandbox();
+
   return (
-    <section className="relative overflow-hidden text-center pt-20 sm:pt-32 bg-paper border-t border-line">
+    <section
+      id="closing-cta"
+      className="relative overflow-hidden text-center pt-20 sm:pt-32 bg-paper border-t border-line"
+    >
       <PlatformReveal className="max-w-[1180px] mx-auto px-4 sm:px-7">
         <p className="font-devanagari text-[34px] sm:text-[68px] lg:text-[90px] leading-[1.1] text-accent">
           तपाईंको पसल, आजै।
@@ -13,7 +21,11 @@ export function ClosingCtaSection() {
           Open your shop <span className="text-accent">today.</span>
         </h2>
 
-        <StoreNameForm inputId="closing-store-name" />
+        <StoreNameForm
+          inputId="closing-store-name"
+          value={storeName}
+          onChange={setStoreName}
+        />
       </PlatformReveal>
 
       {/* Subtle Kathmandu pagoda + Himalayan ridge line art */}

@@ -1,76 +1,41 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import { ArrowRight } from "lucide-react";
 import { PlatformReveal } from "@/components/platform/PlatformReveal";
-
-const NEPAL_LOCATIONS: Record<string, Record<string, string[]>> = {
-  Bagmati: {
-    Kathmandu: ["04", "01", "03", "10", "16", "31"],
-    Lalitpur: ["03", "01", "05", "15", "20"],
-    Bhaktapur: ["02", "04", "06", "08"],
-  },
-  Gandaki: {
-    Kaski: ["06", "01", "08", "11", "17"],
-    Tanahun: ["02", "01", "05", "09"],
-  },
-  Koshi: {
-    Morang: ["02", "01", "05", "09"],
-    Ilam: ["01", "03", "07"],
-  },
-  Lumbini: {
-    Rupandehi: ["04", "01", "06", "09"],
-    Banke: ["02", "01", "08"],
-  },
-};
-
-const WEIGHT_VARIANTS = [
-  { label: "250g", price: "Rs. 750" },
-  { label: "500g", price: "Rs. 1,450" },
-  { label: "1kg", price: "Rs. 2,750" },
-] as const;
-
-const SLIP_SAMPLES = [
-  {
-    id: "#HR-1044",
-    meta: "Ward 04 · 2 items",
-    badge: "Collect Rs. 1,450",
-    paid: false,
-  },
-  {
-    id: "#HR-2026-0001",
-    meta: "Ward 04 · Paid online",
-    badge: "PAID VIA KHALTI",
-    paid: true,
-  },
-] as const;
+import {
+  NEPAL_LOCATIONS,
+  WEIGHT_VARIANTS,
+  usePlatformSandbox,
+} from "@/components/platform/PlatformSandboxContext";
 
 export function CapabilityMatrix() {
+  const {
+    province,
+    district,
+    ward,
+    handleProvinceChange,
+    handleDistrictChange,
+    setWard,
+    phone,
+    setPhone,
+    isPhoneValid,
+    paymentMode,
+    setPaymentMode,
+    variantIdx,
+    setVariantIdx,
+    activeVariant,
+    sendTestOrder,
+  } = usePlatformSandbox();
+
   const provinces = Object.keys(NEPAL_LOCATIONS);
-  const [province, setProvince] = useState("Bagmati");
-  const districts = Object.keys(NEPAL_LOCATIONS[province]);
-  const [district, setDistrict] = useState("Kathmandu");
-  const wards = NEPAL_LOCATIONS[province][district] ?? ["01"];
-  const [ward, setWard] = useState("04");
-  const [phone, setPhone] = useState("9841234567");
-  const [paymentMode, setPaymentMode] = useState<"khalti" | "cod">("khalti");
-  const [variantIdx, setVariantIdx] = useState(1);
-  const [slipIdx, setSlipIdx] = useState(0);
-
-  const isPhoneValid = /^(97|98)\d{8}$/.test(phone.replace(/[\s-]/g, ""));
-  const activeVariant = WEIGHT_VARIANTS[variantIdx] ?? WEIGHT_VARIANTS[1];
-  const activeSlip = SLIP_SAMPLES[slipIdx] ?? SLIP_SAMPLES[0];
-
-  const handleProvinceChange = (nextProvince: string) => {
-    setProvince(nextProvince);
-    const firstDistrict = Object.keys(NEPAL_LOCATIONS[nextProvince])[0];
-    setDistrict(firstDistrict);
-    setWard(NEPAL_LOCATIONS[nextProvince][firstDistrict][0]);
-  };
-
-  const handleDistrictChange = (nextDistrict: string) => {
-    setDistrict(nextDistrict);
-    setWard(NEPAL_LOCATIONS[province][nextDistrict][0]);
-  };
+  const districts = Object.keys(NEPAL_LOCATIONS[province] ?? {});
+  const wards = NEPAL_LOCATIONS[province]?.[district] ?? ["01"];
+  const isPaid = paymentMode === "khalti";
+  const slipBadge = isPaid
+    ? `PAID VIA KHALTI · ${activeVariant.price}`
+    : `COLLECT CASH · ${activeVariant.price}`;
+  const codBlocked = paymentMode === "cod" && !isPhoneValid;
 
   return (
     <section
@@ -79,7 +44,7 @@ export function CapabilityMatrix() {
     >
       <div aria-hidden="true" className="platform-dhaka-strip opacity-90" />
 
-      <div className="py-20 sm:py-28 max-w-[1180px] mx-auto px-4 sm:px-7">
+      <div className="py-16 sm:py-24 max-w-[1180px] mx-auto px-4 sm:px-7">
         <PlatformReveal className="max-w-[820px]">
           <p className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-gold font-medium">
             Made for Nepal
@@ -298,33 +263,47 @@ export function CapabilityMatrix() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setSlipIdx((i) => (i === 0 ? 1 : 0))}
-              aria-label="Switch sample packing slip status"
-              className="w-full min-h-[44px] rounded-2xl bg-paper-2 border border-line hover:border-line-strong p-4 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
-            >
-              <div key={activeSlip.id} className="platform-pop-in">
-                <p className="font-mono text-xs font-semibold text-ink">{activeSlip.id}</p>
-                <p className="text-[12.5px] text-ink-2 mt-0.5">{activeSlip.meta}</p>
+            <div className="space-y-2.5">
+              <div className="w-full rounded-2xl bg-paper-2 border border-line p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-xs font-semibold text-ink">
+                    Live sample slip
+                  </p>
+                  <p className="text-[12.5px] text-ink-2 mt-0.5 truncate">
+                    Ward {ward}, {district} · {activeVariant.label}
+                  </p>
+                </div>
+                <span
+                  key={slipBadge}
+                  aria-live="polite"
+                  className={`font-mono text-[11px] font-semibold px-3 py-1 rounded-full shrink-0 platform-pop-in ${
+                    isPaid
+                      ? "bg-paid-bg text-paid-ink"
+                      : "bg-cash-bg text-cash-ink"
+                  }`}
+                >
+                  {slipBadge}
+                </span>
               </div>
-              <span
-                key={activeSlip.badge}
-                className={`font-mono text-[11px] font-semibold px-3 py-1 rounded-full shrink-0 platform-pop-in ${
-                  activeSlip.paid
-                    ? "bg-paid-bg text-paid-ink"
-                    : "bg-cash-bg text-cash-ink"
-                }`}
+
+              <button
+                type="button"
+                onClick={sendTestOrder}
+                disabled={codBlocked}
+                className="group w-full min-h-[44px] rounded-xl bg-btn hover:bg-btn-hover disabled:opacity-50 disabled:cursor-not-allowed text-btn-ink text-[13.5px] font-semibold px-4 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                {activeSlip.badge}
-              </span>
-            </button>
+                <span>Send to merchant console</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </button>
+
+              {codBlocked && (
+                <p className="font-mono text-[11px] text-cash-ink text-center">
+                  Enter a valid 10-digit 98/97 number for COD
+                </p>
+              )}
+            </div>
           </PlatformReveal>
         </div>
-
-        <p className="mt-10 text-center text-sm text-band-ink-2">
-          <strong className="text-band-ink font-semibold">Coming next:</strong> SMS and WhatsApp order updates · Courier labels · Your own domain
-        </p>
       </div>
 
       <div aria-hidden="true" className="platform-dhaka-strip opacity-90" />

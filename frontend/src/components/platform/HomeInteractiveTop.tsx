@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { LiveStorePreviewModal } from "@/components/platform/LiveStorePreviewModal";
 import { PLATFORM_DEMO_STORES } from "@/components/platform/platform-content";
-import { slugifyStoreName } from "@/components/platform/StoreNameForm";
+import { usePlatformSandbox } from "@/components/platform/PlatformSandboxContext";
 import { ThemeTemplateStudio } from "@/components/platform/ThemeTemplateStudio";
 import { STOREFRONT_THEME_MAP } from "@/lib/storefront-themes";
 
@@ -16,15 +17,68 @@ const HERO_PHRASES = [
   "for handmade craft",
 ] as const;
 
+type HeroVideoMode = "poster" | "mobile" | "desktop";
+
+interface NetworkInformationLike {
+  saveData?: boolean;
+  effectiveType?: string;
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
+}
+
+function subscribeHeroVideoMode(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const media = window.matchMedia("(max-width: 767px)");
+  const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
+  media.addEventListener("change", onStoreChange);
+  connection?.addEventListener?.("change", onStoreChange);
+  return () => {
+    media.removeEventListener("change", onStoreChange);
+    connection?.removeEventListener?.("change", onStoreChange);
+  };
+}
+
+function getHeroVideoSnapshot(): HeroVideoMode {
+  if (typeof window === "undefined") return "poster";
+  const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
+  if (
+    connection?.saveData ||
+    connection?.effectiveType === "slow-2g" ||
+    connection?.effectiveType === "2g"
+  ) {
+    return "poster";
+  }
+  return window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop";
+}
+
+function getHeroVideoServerSnapshot(): HeroVideoMode {
+  return "poster";
+}
+
+function useHeroVideoMode(): HeroVideoMode {
+  return useSyncExternalStore(
+    subscribeHeroVideoMode,
+    getHeroVideoSnapshot,
+    getHeroVideoServerSnapshot
+  );
+}
+
 export function HomeInteractiveTop() {
-  const [storeName, setStoreName] = useState("");
+  const {
+    storeName,
+    setStoreName,
+    resolvedSlug,
+    previewStoreSlug,
+    openStorePreview,
+    closeStorePreview,
+  } = usePlatformSandbox();
   const [activeCut, setActiveCut] = useState(0);
   const [storesOpen, setStoresOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion();
+  const videoMode = useHeroVideoMode();
 
-  const resolvedSlug = slugifyStoreName(storeName);
   const activePhrase = HERO_PHRASES[activeCut] ?? HERO_PHRASES[0];
 
   useEffect(() => {
@@ -67,33 +121,42 @@ export function HomeInteractiveTop() {
         className="relative platform-hero-cinema"
       >
         <div className="relative min-h-[660px] sm:min-h-[760px] flex flex-col justify-center">
-          {/* Full-bleed 1080p Cinema Video Backdrop */}
+          {/* Full-bleed Cinema Backdrop (instant poster LCP + responsive video) */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-            {reduceMotion ? (
-              <Image
-                src="/videos/hero-poster.webp"
-                alt=""
-                width={1920}
-                height={1080}
-                unoptimized
-                priority
-                sizes="100vw"
-                className="w-full h-full object-cover object-center platform-hero-video"
-              />
-            ) : (
+            <Image
+              src="/videos/hero-poster.webp"
+              alt=""
+              width={1920}
+              height={1080}
+              unoptimized
+              priority
+              sizes="100vw"
+              className="w-full h-full object-cover object-center lg:object-[64%_center] platform-hero-video"
+            />
+            {!reduceMotion && videoMode !== "poster" && (
               <video
+                key={videoMode}
                 ref={videoRef}
                 autoPlay
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload={videoMode === "mobile" ? "metadata" : "auto"}
                 poster="/videos/hero-poster.webp"
                 onTimeUpdate={handleVideoTimeUpdate}
-                className="w-full h-full object-cover object-center platform-hero-video"
+                className="absolute inset-0 w-full h-full object-cover object-center lg:object-[64%_center] platform-hero-video"
               >
-                <source src="/videos/hero-reel.webm" type="video/webm" />
-                <source src="/videos/hero-reel.mp4" type="video/mp4" />
+                {videoMode === "mobile" ? (
+                  <>
+                    <source src="/videos/hero-reel-mobile.webm" type="video/webm" />
+                    <source src="/videos/hero-reel-mobile.mp4" type="video/mp4" />
+                  </>
+                ) : (
+                  <>
+                    <source src="/videos/hero-reel.webm" type="video/webm" />
+                    <source src="/videos/hero-reel.mp4" type="video/mp4" />
+                  </>
+                )}
               </video>
             )}
 
@@ -127,7 +190,7 @@ export function HomeInteractiveTop() {
               <span className="font-mono text-white" aria-live="polite">
                 shopcraft.me/s/{resolvedSlug || "your-store"}
               </span>{" "}
-              in minutes. Price in rupees, accept Khalti test mode or 98/97 Cash on Delivery, down to the ward.
+              in minutes. Price in rupees, accept Khalti or Cash on Delivery, down to the ward.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3 max-w-[700px] w-full">
@@ -144,7 +207,7 @@ export function HomeInteractiveTop() {
                     type="text"
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
-                    placeholder="kora-coffee-tea"
+                    placeholder="your-shop-name"
                     aria-label="Store name"
                     className="w-full min-h-[46px] pl-0.5 bg-transparent font-mono text-[13.5px] text-white placeholder:text-white/55 focus:outline-none"
                   />
@@ -192,14 +255,19 @@ export function HomeInteractiveTop() {
                         {PLATFORM_DEMO_STORES.map((demo) => {
                           const preset = STOREFRONT_THEME_MAP[demo.themeId];
                           return (
-                            <Link
+                            <div
                               key={demo.slug}
-                              role="menuitem"
-                              href={`/s/${demo.slug}`}
-                              onClick={() => setStoresOpen(false)}
-                              className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 platform-hero-menu-item transition-colors"
+                              className="flex items-center justify-between gap-1 rounded-xl platform-hero-menu-item transition-colors"
                             >
-                              <div className="flex items-center gap-3 min-w-0">
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  openStorePreview(demo.slug);
+                                  setStoresOpen(false);
+                                }}
+                                className="flex-1 min-w-0 flex items-center gap-3 px-3 py-2.5 text-left cursor-pointer"
+                              >
                                 <span
                                   aria-hidden="true"
                                   className="w-7 h-7 rounded-lg border border-white/15 flex items-center justify-center shrink-0"
@@ -218,9 +286,17 @@ export function HomeInteractiveTop() {
                                     {demo.themeName} · {demo.category}
                                   </p>
                                 </div>
-                              </div>
-                              <ArrowUpRight className="w-4 h-4 platform-hero-muted shrink-0" />
-                            </Link>
+                              </button>
+                              <Link
+                                href={`/s/${demo.slug}`}
+                                onClick={() => setStoresOpen(false)}
+                                aria-label={`Open ${demo.storeName} in full page`}
+                                title={`Open ${demo.storeName} in full page`}
+                                className="min-h-[38px] min-w-[38px] mr-1 rounded-lg inline-flex items-center justify-center platform-hero-muted hover:text-white transition-colors shrink-0"
+                              >
+                                <ArrowUpRight className="w-4 h-4" />
+                              </Link>
+                            </div>
                           );
                         })}
                       </div>
@@ -239,6 +315,13 @@ export function HomeInteractiveTop() {
 
       {/* 2. Staggered Desktop / Swipeable Mobile Storefront Looks */}
       <ThemeTemplateStudio storeName={storeName} slug={resolvedSlug} />
+
+      <LiveStorePreviewModal
+        activeSlug={previewStoreSlug}
+        onSelectSlug={openStorePreview}
+        onClose={closeStorePreview}
+        storeName={storeName}
+      />
     </>
   );
 }
