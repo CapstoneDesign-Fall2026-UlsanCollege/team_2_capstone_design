@@ -550,7 +550,11 @@ export function StorefrontCatalogView({
                     className={heroMode === "featured-product" ? "object-contain" : "object-cover"}
                     priority
                     fallback={
-                      <StoreHeroFallback storeName={store.name} logoUrl={store.logo_url} />
+                      heroMode === "banner" ? (
+                        <div className="w-full h-full bg-[var(--surface)]" aria-hidden="true" />
+                      ) : (
+                        <StoreHeroFallback storeName={store.name} logoUrl={store.logo_url} />
+                      )
                     }
                   />
                 ) : (
@@ -619,7 +623,11 @@ export function StorefrontCatalogView({
                   className={heroMode === "featured-product" ? "object-contain" : "object-cover"}
                   priority
                   fallback={
-                    <StoreHeroFallback storeName={store.name} logoUrl={store.logo_url} />
+                    heroMode === "banner" ? (
+                      <div className="w-full h-full bg-[var(--surface)]" aria-hidden="true" />
+                    ) : (
+                      <StoreHeroFallback storeName={store.name} logoUrl={store.logo_url} />
+                    )
                   }
                 />
               ) : (

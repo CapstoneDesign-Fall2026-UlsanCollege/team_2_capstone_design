@@ -4,9 +4,10 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { STOREFRONT_THEMES } from "@/lib/storefront-themes";
 import { PLATFORM_DEMO_STORE_BY_THEME } from "@/components/platform/platform-content";
+import { usePlatformSandbox } from "@/components/platform/PlatformSandboxContext";
 import { PlatformReveal } from "@/components/platform/PlatformReveal";
 
 interface ThemeTemplateStudioProps {
@@ -18,12 +19,13 @@ const EASE_APPLE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const LOOK_SHOWCASE_PHOTOS: Record<string, string> = {
   "editorial-warm": "/images/platform/look-editorial-coffee.webp",
-  "pahadi-sage": "/images/platform/look-pahadi-honey.webp",
-  "ktm-bold": "/images/platform/look-ktm-roast.webp",
-  "midnight-obsidian": "/images/platform/look-obsidian-tea.webp",
+  "pahadi-sage": "/images/platform/look-pahadi-botanicals.webp",
+  "ktm-bold": "/images/platform/look-ktm-streetwear.webp",
+  "midnight-obsidian": "/images/platform/look-obsidian-honey.webp",
 };
 
 export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps) {
+  const { openStorePreview } = usePlatformSandbox();
   const [activeIdx, setActiveIdx] = useState(0);
   const [mobileSlide, setMobileSlide] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
   return (
     <section
       id="looks"
-      className="relative z-20 -mt-7 rounded-t-[28px] pt-16 sm:pt-20 pb-20 sm:pb-32 bg-paper border-t border-line scroll-mt-16 overflow-x-clip"
+      className="relative z-20 -mt-7 rounded-t-[28px] pt-14 sm:pt-20 pb-16 sm:pb-24 bg-paper border-t border-line scroll-mt-16 overflow-x-clip"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
         <PlatformReveal className="max-w-[820px] mx-auto text-center">
@@ -90,7 +92,8 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
             const href = `/signup?next=${encodeURIComponent(nextWizard)}`;
             const isOutline = theme.preview.outlineCtaInShowcase;
             const isActive = activeIdx === idx;
-            const mediaRadius = theme.radius.card === "0px" ? "0px" : theme.radius.control;
+            const mediaRadius = theme.radius.card === "24px" ? "14px" : theme.radius.card;
+            const demoStore = PLATFORM_DEMO_STORE_BY_THEME[theme.id];
 
             return (
               <motion.div
@@ -109,14 +112,15 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
               >
                 <div
                   data-look-card={theme.id}
-                  className={`group flex-1 p-5 border flex flex-col justify-between transition-colors duration-200 ${
-                    isActive ? "ring-1 ring-accent" : "ring-1 ring-transparent"
+                  className={`group flex-1 rounded-2xl p-5 border flex flex-col justify-between transition-all duration-200 ${
+                    isActive
+                      ? "ring-1 ring-accent/70 shadow-md"
+                      : "ring-1 ring-transparent shadow-xs"
                   }`}
                   style={{
                     backgroundColor: theme.tokens.canvas,
                     color: theme.tokens.ink,
                     borderColor: theme.tokens.borderSubtle,
-                    borderRadius: theme.radius.card,
                     fontFamily: theme.fontPairing.uiCssStack,
                   }}
                 >
@@ -202,18 +206,32 @@ export function ThemeTemplateStudio({ storeName = "" }: ThemeTemplateStudioProps
                       <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </Link>
 
-                    {PLATFORM_DEMO_STORE_BY_THEME[theme.id] && (
-                      <Link
-                        href={`/s/${PLATFORM_DEMO_STORE_BY_THEME[theme.id].slug}`}
-                        data-look-demo={theme.id}
-                        className="w-full min-h-[36px] px-2 inline-flex items-center justify-center gap-1 text-[12px] font-medium opacity-75 hover:opacity-100 transition-opacity"
-                        style={{ color: theme.tokens.ink }}
+                    {demoStore && (
+                      <div
+                        className="pt-2 mt-2 border-t flex items-center justify-between gap-1"
+                        style={{ borderColor: theme.tokens.borderSubtle }}
                       >
-                        <span className="truncate">
-                          Live demo: {PLATFORM_DEMO_STORE_BY_THEME[theme.id].storeName}
-                        </span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                      </Link>
+                        <button
+                          type="button"
+                          onClick={() => openStorePreview(demoStore.slug)}
+                          data-look-demo={theme.id}
+                          aria-label={`Preview live store: ${demoStore.storeName}`}
+                          className="flex-1 min-w-0 min-h-[36px] px-1.5 inline-flex items-center justify-center gap-1.5 text-[12px] font-medium opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
+                          style={{ color: theme.tokens.ink }}
+                        >
+                          <Eye className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{demoStore.storeName}</span>
+                        </button>
+                        <Link
+                          href={`/s/${demoStore.slug}`}
+                          aria-label={`Open ${demoStore.storeName} full page`}
+                          title={`Open ${demoStore.storeName} full page`}
+                          className="min-h-[36px] min-w-[32px] inline-flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity shrink-0"
+                          style={{ color: theme.tokens.ink }}
+                        >
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
                     )}
                   </div>
                 </div>

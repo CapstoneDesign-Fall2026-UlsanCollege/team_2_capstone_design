@@ -19,6 +19,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "looks", label: "Looks", href: "/#looks" },
   { id: "made-for-nepal", label: "Made for Nepal", href: "/#made-for-nepal" },
   { id: "orders", label: "Orders", href: "/#orders" },
+  { id: "beta", label: "Free beta", href: "/#beta" },
   { id: "faq", label: "Questions", href: "/#faq" },
 ];
 
@@ -29,6 +30,7 @@ export function PlatformNav() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [hasStores, setHasStores] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const lastActiveRef = useRef<string>("");
   const reduceMotion = useReducedMotion();
   const { theme, toggleTheme } = usePlatformTheme();
@@ -36,33 +38,37 @@ export function PlatformNav() {
   useEffect(() => {
     if (pathname !== "/") return;
 
-    const sectionEls = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (sectionEls.length === 0 || typeof IntersectionObserver === "undefined") return;
+    const updateScrollState = () => {
+      const y = window.scrollY;
+      setScrolledPastHero(y > 560);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-        if (visible.length > 0) {
-          const nextId = visible[0].target.id;
-          if (lastActiveRef.current !== nextId) {
-            lastActiveRef.current = nextId;
-            setActiveId(nextId);
-          }
-        } else if (window.scrollY < 220 && lastActiveRef.current !== "") {
+      if (y < 240) {
+        if (lastActiveRef.current !== "") {
           lastActiveRef.current = "";
           setActiveId("");
         }
-      },
-      { rootMargin: "-18% 0px -65% 0px", threshold: 0 }
-    );
+        return;
+      }
 
-    sectionEls.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      const probeY = 140;
+      let nextActive = "";
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          nextActive = item.id;
+        }
+      }
+
+      if (lastActiveRef.current !== nextActive) {
+        lastActiveRef.current = nextActive;
+        setActiveId(nextActive);
+      }
+    };
+
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
   }, [pathname]);
 
   useEffect(() => {
@@ -99,6 +105,7 @@ export function PlatformNav() {
   }, [pathname]);
 
   const primaryHref = isAuthenticated ? "/merchant/new" : "/signup?next=/merchant/new";
+  const hideMobileHeaderCta = pathname === "/" && scrolledPastHero;
   const primaryLabel = isAuthenticated
     ? hasStores
       ? "New store"
@@ -218,7 +225,9 @@ export function PlatformNav() {
           {pathname !== "/signup" && (
             <Link
               href={primaryHref}
-              className="inline-flex items-center min-h-[44px] rounded-full bg-btn hover:bg-btn-hover text-btn-ink font-semibold text-xs px-3.5 transition-colors whitespace-nowrap"
+              className={`${
+                hideMobileHeaderCta ? "hidden sm:inline-flex" : "inline-flex"
+              } items-center min-h-[44px] rounded-full bg-btn hover:bg-btn-hover text-btn-ink font-semibold text-xs px-3.5 transition-colors whitespace-nowrap`}
             >
               {primaryLabel}
             </Link>
