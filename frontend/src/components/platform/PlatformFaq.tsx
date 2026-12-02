@@ -11,7 +11,7 @@ export function PlatformFaq() {
   return (
     <section
       id="faq"
-      className="py-20 sm:py-28 bg-paper-2 border-t border-line scroll-mt-16"
+      className="py-16 sm:py-24 bg-paper-2 border-t border-line scroll-mt-16"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7 grid grid-cols-1 lg:grid-cols-[5fr_7fr] gap-10 lg:gap-20 items-start">
         <PlatformReveal>

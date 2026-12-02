@@ -7,6 +7,10 @@ import { PlatformFaq } from "@/components/platform/PlatformFaq";
 import { PLATFORM_FAQS, PLATFORM_STEPS } from "@/components/platform/platform-content";
 import { ClosingCtaSection } from "@/components/platform/ClosingCtaSection";
 import { PlatformFooter } from "@/components/platform/PlatformFooter";
+import { PlatformSandboxProvider } from "@/components/platform/PlatformSandboxContext";
+import { DmComparisonSection } from "@/components/platform/DmComparisonSection";
+import { BetaTransparencySection } from "@/components/platform/BetaTransparencySection";
+import { MobileStickyCta } from "@/components/platform/MobileStickyCta";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -100,28 +104,40 @@ const structuredData = {
 export default function PlatformHomePage() {
   return (
     <div className="relative w-full min-h-screen bg-paper text-ink overflow-x-clip transition-colors duration-200">
+      <link rel="preload" as="image" href="/videos/hero-poster.webp" fetchPriority="high" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* 1. Hero & 2. Storefront Looks */}
-      <HomeInteractiveTop />
+      <PlatformSandboxProvider>
+        {/* 1. Hero & 2. Storefront Looks */}
+        <HomeInteractiveTop />
 
-      {/* 3. Built for the way Nepal sells */}
-      <CapabilityMatrix />
+        {/* 3. DM Orders vs. ShopCraft comparison */}
+        <DmComparisonSection />
 
-      {/* 4. Merchant Console Orders & Packing Slip */}
-      <DashboardMockupPreview />
+        {/* 4. Built for the way Nepal sells */}
+        <CapabilityMatrix />
 
-      {/* 5. Three steps to open */}
-      <WorkflowSection />
+        {/* 5. Merchant Console Orders & Packing Slip */}
+        <DashboardMockupPreview />
 
-      {/* 6. FAQ */}
-      <PlatformFaq />
+        {/* 6. Three steps to open */}
+        <WorkflowSection />
 
-      {/* 7. Closing CTA */}
-      <ClosingCtaSection />
+        {/* 7. Transparent Beta pricing & roadmap */}
+        <BetaTransparencySection />
+
+        {/* 8. FAQ */}
+        <PlatformFaq />
+
+        {/* 9. Closing CTA */}
+        <ClosingCtaSection />
+
+        {/* Mobile sticky bottom CTA */}
+        <MobileStickyCta />
+      </PlatformSandboxProvider>
 
       {/* 8. Footer */}
       <PlatformFooter />
