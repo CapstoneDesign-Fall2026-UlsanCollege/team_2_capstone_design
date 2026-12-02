@@ -241,7 +241,7 @@
 .platform-hero-scrim-h {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.28) 100%);
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.22) 100%);
 }
 .platform-hero-scrim-b {
   position: absolute;
