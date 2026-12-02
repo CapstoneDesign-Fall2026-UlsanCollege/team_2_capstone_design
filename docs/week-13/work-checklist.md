@@ -38,7 +38,7 @@
 
 ## 5. Record What Happened
 
-- [x] Created [`peer-test-notes.md`](peer-test-notes.md) recording baseline `d9fde40` check (`259` backend + `163/163` Vitest) and `README.md` stale-version fix.
+- [x] Created [`peer-test-notes.md`](peer-test-notes.md) recording baseline `d9fde40` check (`259` backend + `163/163` Vitest), `README.md` stale-version fix, and clean-worktree `.env.example` friction -> fix -> offline `COD` re-verification ([`w13-clean-clone-trial.txt`](evidence/w13-clean-clone-trial.txt)).
 - [ ] **Record Live Reader Observations:** Update [`peer-test-notes.md`](peer-test-notes.md) Sections 3 & 4 once teammates/external testers run the route and report what worked vs. confused them.
 
 ## 6. Update the Plan from the Trial

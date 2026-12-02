@@ -105,7 +105,7 @@ ShopCraft operates a unified Next.js + Django full-stack architecture divided in
 
 > **Full Step-by-Step Handoff Guide:** [`docs/week-13/setup-guide.md`](docs/week-13/setup-guide.md) · **Architecture Sketch:** [`docs/week-13/architecture-sketch.md`](docs/week-13/architecture-sketch.md)
 
-**Required Prerequisites:** **Git**, **Python `3.13`**, and **Node.js `22+` (`npm 11+`)**. Zero external secrets or local PostgreSQL installation are needed for local setup (`DJANGO_DEBUG=True` defaults to SQLite and Cash on Delivery works completely offline).
+**Required Prerequisites:** **Git**, **Python `3.13`**, and **Node.js `22+` (`npm 11+`)**. Zero external secrets or local PostgreSQL installation are needed once you copy the zero-secret local `.env.example` files below (`DJANGO_DEBUG=True` defaults to SQLite and Cash on Delivery works completely offline).
 
 ### 1. Clone the Repository
 ```bash
@@ -121,10 +121,14 @@ python -m venv venv
 .\venv\Scripts\activate   # Windows PowerShell
 # source venv/bin/activate # macOS / Linux
 
+# Required on fresh clone (sets DJANGO_DEBUG=True for local SQLite; zero secrets needed):
+Copy-Item .env.example .env   # Windows PowerShell
+# cp .env.example .env        # macOS / Linux
+
 pip install -r requirements.txt
 python manage.py check     # Expected: "System check identified no issues (0 silenced)."
 python manage.py migrate   # Expected: migrations print OK ("skipping Postgres RLS" info on SQLite is normal)
-python manage.py seed_brewmellow  # Expected: "BrewMellow Store #1 seeded successfully." (+ demo tenants)
+python manage.py seed_brewmellow  # Expected: "BrewMellow Store #1 seeded successfully."
 
 python manage.py runserver
 # Expected: server runs at http://127.0.0.1:8000/
@@ -134,6 +138,11 @@ python manage.py runserver
 ### 3. Frontend Setup (`Next.js 16.3.5`)
 ```bash
 cd ../frontend
+
+# Required on fresh clone so SSR & browser reach http://127.0.0.1:8000:
+Copy-Item .env.example .env.local   # Windows PowerShell
+# cp .env.example .env.local        # macOS / Linux
+
 npm install
 npm run dev
 # Expected: Ready on http://localhost:3000 -> open http://localhost:3000/s/brewmellow

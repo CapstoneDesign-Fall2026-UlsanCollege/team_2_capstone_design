@@ -472,13 +472,13 @@ Traceback (most recent call last):
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ])
     ^^
-  File "C:\Users\adity\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1167, in __call__
+  File "<python313>\Lib\unittest\mock.py", line 1167, in __call__
     return self._mock_call(*args, **kwargs)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "C:\Users\adity\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1171, in _mock_call
+  File "<python313>\Lib\unittest\mock.py", line 1171, in _mock_call
     return self._execute_mock_call(*args, **kwargs)
            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "C:\Users\adity\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1226, in _execute_mock_call
+  File "<python313>\Lib\unittest\mock.py", line 1226, in _execute_mock_call
     raise effect
 RuntimeError: Forced midway failure
 2026-11-30 23:09:49,729 level=ERROR logger=django.request msg=Internal Server Error: /api/stores/brewmellow/checkout/place/

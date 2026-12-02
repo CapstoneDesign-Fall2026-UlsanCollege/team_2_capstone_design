@@ -45,13 +45,17 @@ python -m venv venv
 # Windows PowerShell: .\venv\Scripts\activate
 # macOS / Linux:      source venv/bin/activate
 
+# Required on fresh clone (sets DJANGO_DEBUG=True for local SQLite; without .env, settings.py fails closed to DEBUG=False):
+# Windows PowerShell: Copy-Item .env.example .env
+# macOS / Linux:      cp .env.example .env
+
 pip install -r requirements.txt
 python manage.py check
 python manage.py migrate
 python manage.py seed_brewmellow
 ```
 - **Expected visible results:**
-  - `python manage.py check` -> **`System check identified no issues (0 silenced).`**
+  - `python manage.py check` -> **`System check identified no issues (0 silenced).`** *(Without `backend/.env`, this fails fast with `ImproperlyConfigured: DJANGO_SECRET_KEY must be set...` by design.)*
   - `python manage.py migrate` -> All migrations report **`OK`** *(note: on local SQLite, expect info message `Database is not PostgreSQL; skipping Postgres RLS application.` — this is normal outside Postgres)*.
   - `python manage.py seed_brewmellow` -> Prints **`BrewMellow Store #1 seeded successfully.`** (plus seeded sample tenants including `brewmellow` and `pahadi-honey`).
 
@@ -60,16 +64,22 @@ python manage.py seed_brewmellow
 python manage.py runserver
 ```
 - **Expected visible result:** Terminal prints `Starting development server at http://127.0.0.1:8000/`.
-- **Health check (new terminal or browser):** Open `http://127.0.0.1:8000/api/health/` -> Expected **`{"status": "ok"}`** (`HTTP 200`).
+- **Health check (new terminal or browser):** Open `http://127.0.0.1:8000/api/health/` -> Expected **`{"status": "ok", "service": "shopcraft-api"}`** (`HTTP 200`).
 
 ### Step 4: Set Up & Start the Frontend (`Next.js 16.3.5`)
 Open a second terminal at repo root:
 ```bash
 cd frontend
+
+# Required on fresh clone (sets NEXT_PUBLIC_API_BASE_URL & DJANGO_API_ORIGIN to http://127.0.0.1:8000):
+# Windows PowerShell: Copy-Item .env.example .env.local
+# macOS / Linux:      cp .env.example .env.local
+
 npm install
 npm run dev
 ```
-- **Expected visible result:** Terminal prints `Ready` on `http://localhost:3000`.
+- **Expected visible result:** Terminal prints `Ready` on `http://localhost:3000`. *(Without `frontend/.env.local`, Next.js SSR raises `Error: API origin is not configured`.)*
+- **Verified Clean-Worktree Trial Log:** [`evidence/w13-clean-clone-trial.txt`](evidence/w13-clean-clone-trial.txt) records the full cold run from `migrate` -> `seed_brewmellow` -> `GET /api/health/` -> offline `COD` order (`HTTP 201`, `#BR-2026-0004`, `CONFIRMED`).
 
 ### Step 5: View One End-to-End Handoff Route (No Credentials Needed)
 1. Open **`http://localhost:3000/s/brewmellow`** in your browser *(or test live production [`https://shopcraft.me/s/brewmellow`](https://shopcraft.me/s/brewmellow))*.

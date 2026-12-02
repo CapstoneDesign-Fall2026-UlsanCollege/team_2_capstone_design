@@ -1,0 +1,143 @@
+=== STEP A1: Clean clone WITHOUT backend/.env -> `python manage.py check` (exit 1) ===
+Traceback (most recent call last):
+  File "<clean-clone>\backend\manage.py", line 22, in <module>
+    main()
+    ~~~~^^
+  File "<clean-clone>\backend\manage.py", line 18, in main
+    execute_from_command_line(sys.argv)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\core\management\__init__.py", line 443, in execute_from_command_line
+    utility.execute()
+    ~~~~~~~~~~~~~~~^^
+  File "<repo>\backend\venv\Lib\site-packages\django\core\management\__init__.py", line 437, in execute
+    self.fetch_command(subcommand).run_from_argv(self.argv)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\core\management\base.py", line 414, in run_from_argv
+    parser = self.create_parser(argv[0], argv[1])
+  File "<repo>\backend\venv\Lib\site-packages\django\core\management\base.py", line 377, in create_parser
+    self.add_arguments(parser)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\core\management\commands\check.py", line 47, in add_arguments
+    choices=tuple(connections),
+            ~~~~~^^^^^^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\utils\connection.py", line 73, in __iter__
+    return iter(self.settings)
+                ^^^^^^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ~~~~~~~~~^^^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\utils\connection.py", line 45, in settings
+    self._settings = self.configure_settings(self._settings)
+                     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\db\utils.py", line 151, in configure_settings
+    databases = super().configure_settings(databases)
+  File "<repo>\backend\venv\Lib\site-packages\django\utils\connection.py", line 50, in configure_settings
+    settings = getattr(django_settings, self.settings_name)
+  File "<repo>\backend\venv\Lib\site-packages\django\conf\__init__.py", line 122, in __getattr__
+    self._setup(name)
+    ~~~~~~~~~~~^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\conf\__init__.py", line 109, in _setup
+    self._wrapped = Settings(settings_module)
+                    ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "<repo>\backend\venv\Lib\site-packages\django\conf\__init__.py", line 251, in __init__
+    mod = importlib.import_module(self.SETTINGS_MODULE)
+  File "<python313>\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1026, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<clean-clone>\backend\core\settings.py", line 111, in <module>
+    validate_production_security_settings(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        debug=DEBUG,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        khalti_mock_mode=KHALTI_MOCK_MODE,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<clean-clone>\backend\core\settings.py", line 60, in validate_production_security_settings
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set to a strong (>=32 characters) secret in production when DEBUG=False."
+    )
+django.core.exceptions.ImproperlyConfigured: DJANGO_SECRET_KEY must be set to a strong (>=32 characters) secret in production when DEBUG=False.
+
+=== STEP A2: Clean clone WITHOUT frontend/.env.local -> getServerApiOrigin() check (exit 1) ===
+configured_origin: <EMPTY -> throws API origin is not configured>
+
+=== STEP C1: After `cp backend/.env.example backend/.env` -> `python manage.py check` (exit 0) ===
+System check identified no issues (0 silenced).
+
+=== STEP C2: `python manage.py migrate` on fresh SQLite DB (exit 0) ===
+Operations to perform:
+  Apply all migrations: accounts, admin, auth, catalog, contenttypes, orders, sessions, stores, subscriptions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying stores.0001_initial... OK
+  Applying stores.0002_alter_store_theme_preset... OK
+  Applying stores.0003_store_about_text_store_address_store_banner_url_and_more... OK
+  Applying stores.0004_merchantauditlog... OK
+  Applying stores.0005_store_category_store_city_store_province... OK
+  Applying stores.0006_store_cod_enabled_store_custom_domain... OK
+  Applying catalog.0001_initial... OK
+  Applying orders.0001_initial... OK
+  Applying subscriptions.0001_initial... OK
+  Applying subscriptions.0002_alter_subscription_status... OK
+  Applying orders.0002_order_token... OK
+  Applying orders.0003_alter_order_token... OK
+  Applying orders.0004_order_subscription... OK
+  Applying orders.0005_remove_subscription_fields... OK
+  Applying accounts.0002_emailotpchallenge_ip_address... OK
+  Applying accounts.0003_normalize_and_merge_emails... OK
+  Applying accounts.0004_deliveryaddress_addr_user_def_upd_idx_and_more... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying stores.0007_store_support_email... OK
+  Applying subscriptions.0003_delete_subscription... OK
+  Applying catalog.0002_discount... OK
+  Applying catalog.0003_remove_product_allow_subscription_and_more... OK
+  Applying stores.0008_force_rls_policies... OK
+  Applying stores.0009_customer_cust_store_user_idx_and_more... OK
+  Applying stores.0010_actionratelimit... OK
+  Applying stores.0011_remove_bypass_rls_and_add_user_membership_policy... OK
+  Applying catalog.0004_discount_disc_store_act_created_idx_and_more... OK
+  Applying catalog.0005_product_is_starter_default... OK
+  Applying catalog.0006_variant_low_stock_threshold_variant_stock_quantity_and_more... OK
+  Applying orders.0006_order_ord_store_created_idx_and_more... OK
+  Applying orders.0007_order_discount_order_discount_redeemed... OK
+  Applying orders.0008_order_inventory_deducted... OK
+  Applying sessions.0001_initial... OK
+  Applying stores.0012_store_shipping_configured_alter_store_category... OK
+  Applying stores.0013_drop_legacy_rls_policies... OK
+  Applying stores.0014_search_trigram_indexes... OK
+2026-12-02 13:48:35,524 level=INFO logger=core.tenant_context msg=Database is not PostgreSQL; skipping Postgres RLS application.
+2026-12-02 13:48:35,731 level=INFO logger=core.tenant_context msg=Database is not PostgreSQL; skipping Postgres RLS application.
+2026-12-02 13:48:37,404 level=INFO logger=core.tenant_context msg=Database is not PostgreSQL; skipping Postgres RLS application.
+
+=== STEP C3: `python manage.py seed_brewmellow` (exit 0) ===
+Seeding BrewMellow Store #1...
+BrewMellow Store #1 seeded successfully.
+
+=== STEP D: Live Django Endpoint & Offline COD Verification on Fresh DB (exit 0) ===
+GET /api/health/ -> 200 {'status': 'ok', 'service': 'shopcraft-api'}
+GET /api/stores/brewmellow/catalog/ -> 200 products=3 first_variant_id=1
+POST /api/stores/brewmellow/checkout/place/ (COD) -> 201 {"order_number": "#BR-2026-0004", "status": "CONFIRMED", "payment_method": "COD", "payment_status": "COD_PENDING", "total_minor": 55000}
