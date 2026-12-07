@@ -237,7 +237,12 @@ All deliverables and evidence packages are maintained in the repository:
 
 | Week / Milestone | Document | Summary |
 |---|---|---|
-| **Week 13 (Current)** | [**Weekly Report**](docs/week-13/weekly-report.md) | Shared Week 13 Handoff report, individual login entries, & frozen-vs-post-freeze separation |
+| **Week 14 (Current)** | [**Final Demo Script & 3-Tier Fallback**](docs/week-14/final-demo-script.md) | Locked 12-min cue script, timed live partial rehearsal (`72.9s`), & 3-Tier fallback plan |
+| **Week 14 (Current)** | [**Weekly Report (Demo Lock)**](docs/week-14/weekly-report.md) | Week 14 rehearsal report, exact-login entries, & roadmap fallback link |
+| **Week 14 (Current)** | [**Contribution Receipt Audit**](docs/week-14/contribution-receipt-audit.md) | 4-student slice & stewardship audit across Weeks 9–14 with explicit pending notes |
+| **Week 14 (Current)** | [**Sprint 3 Quality Checks & Hardening**](docs/week-14/sprint-quality-quick-checks.md) | Sprint 3 quick checks, [`final-readiness-checklist.md`](docs/week-14/final-readiness-checklist.md), & [`w14-verification-checks.json`](docs/week-14/evidence/w14-verification-checks.json) |
+| **Week 14 (Current)** | [**Single-Person Dependency & AI Audit**](docs/week-14/ai-use-and-code-ownership-audit.md) | Identifies OTP/console stage dependencies + backup non-steward recovery paths |
+| **Week 13** | [**Weekly Report**](docs/week-13/weekly-report.md) | Shared Week 13 Handoff report, individual login entries, & frozen-vs-post-freeze separation |
 | **Week 13 (Current)** | [**Setup Guide**](docs/week-13/setup-guide.md) | Clean-clone prerequisites (`Python 3.13`, `Node 22+`), SQLite setup, visible checks & backup paths |
 | **Week 13 (Current)** | [**Architecture Sketch**](docs/week-13/architecture-sketch.md) | System boundaries, cross-area interfaces, single [Area Map](docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map) link & risks |
 | **Week 13 (Current)** | [**Final Handoff & Feature List**](docs/week-13/final-handoff.md) | Confirmed Ready / Post-Freeze Support / Cut feature list + successor checklist |
