@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopCraft — Final Pitch &amp; Demo Deck (Team 2)</title>
+  <style>
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #050706;
+      --bg-2: #0b0f0e;
+      --card: #111514;
+      --card-2: #161c1a;
+      --line: #1f2724;
+      --line-strong: #2e3a36;
+      --ink: #f5f5f7;
+      --ink-2: #a1a1a6;
+      --ink-3: #8e9592;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.12);
+      --accent-border: rgba(52, 211, 153, 0.4);
+      --gold: #e5b143;
+      --paid-bg: #0f2e22;
+      --paid-ink: #6ee7b7;
+      --cash-bg: #33260a;
+      --cash-ink: #f5d68e;
+      --danger-bg: rgba(252, 165, 165, 0.1);
+      --danger-ink: #fca5a5;
+      --danger-border: rgba(252, 165, 165, 0.3);
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      --glow: radial-gradient(700px circle at 85% 15%, rgba(52, 211, 153, 0.1), transparent 65%);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f5f5f7;
+      --bg-2: #ebedec;
+      --card: #ffffff;
+      --card-2: #f8f9f8;
+      --line: #e2e5e4;
+      --line-strong: #c5ccc9;
+      --ink: #1d1d1f;
+      --ink-2: #525856;
+      --ink-3: #626866;
+      --accent: #0d6e52;
+      --accent-soft: rgba(13, 110, 82, 0.08);
+      --accent-border: rgba(13, 110, 82, 0.42);
+      --gold: #a16207;
+      --paid-bg: #dcf3e4;
+      --paid-ink: #0d523c;
+      --cash-bg: #fdf0cf;
+      --cash-ink: #6b4a00;
+      --danger-bg: #fef2f2;
+      --danger-ink: #b42318;
+      --danger-border: #fecaca;
+      --shadow: 0 24px 64px rgba(29, 29, 31, 0.08);
+      --glow: radial-gradient(700px circle at 85% 15%, rgba(13, 110, 82, 0.08), transparent 65%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--glow);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 24px;
+      gap: 14px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.projector-mode .chrome-top,
+    body.projector-mode .chrome-bottom {
+      display: none;
+    }
+
+    body.projector-mode {
+      padding: 20px 28px;
+      justify-content: center;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Top Operator Chrome */
+    .chrome-top {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      color: var(--ink-2);
+    }
+
+    .pill-accent {
+      background: var(--paid-bg);
+      color: var(--paid-ink);
+      border-color: var(--accent-border);
+    }
+
+    .pill-cash {
+      background: var(--cash-bg);
+      color: var(--cash-ink);
+      border-color: rgba(229, 177, 67, 0.35);
+    }
+
+    .pill-danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #04130d;
+      border-color: var(--accent);
+    }
+
+    :root[data-theme="light"] .btn-primary {
+      color: #ffffff;
+    }
+
+    .counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Stage */
+    .stage {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      min-height: 580px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      padding: 38px 44px;
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .speaker-tag {
+      font-size: 12px;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .speaker-tag strong {
+      color: var(--ink);
+    }
+
+    h1.hero-title {
+      font-size: clamp(38px, 4.7vw, 60px);
+      line-height: 1.03;
+      letter-spacing: -0.045em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    h2.slide-title {
+      font-size: clamp(28px, 3.2vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .lead {
+      font-size: clamp(16px, 1.55vw, 20px);
+      line-height: 1.45;
+      color: var(--ink-2);
+      max-width: 780px;
+    }
+
+    /* Layout Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-winner {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, var(--accent-soft), var(--bg-2) 55%);
+    }
+
+    .panel h3 {
+      font-size: 19px;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+
+    .chat-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .chat-bubble {
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--ink-2);
+      max-width: 92%;
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.4;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .icon-badge {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .icon-ok {
+      background: var(--paid-bg);
+      color: var(--paid-ink);
+    }
+
+    .icon-bad {
+      background: var(--cash-bg);
+      color: var(--cash-ink);
+    }
+
+    /* Pivot Flow (Slide 3) */
+    .pivot-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1.3fr;
+      align-items: stretch;
+      gap: 18px;
+    }
+
+    .arrow-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .demo-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px dashed var(--accent-border);
+      background: var(--accent-soft);
+      flex-wrap: wrap;
+    }
+
+    .demo-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Comparison Table (Slide 4) */
+    .matrix {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-2);
+    }
+
+    .matrix th,
+    .matrix td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+
+    .matrix tr:last-child td {
+      border-bottom: none;
+    }
+
+    .matrix th {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      background: var(--card-2);
+    }
+
+    .matrix th.col-win,
+    .matrix td.col-win {
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-weight: 600;
+      border-left: 1px solid var(--accent-border);
+    }
+
+    .matrix th.col-win {
+      color: var(--accent);
+    }
+
+    /* Architecture Flow (Slide 6) */
+    .arch-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .rls-banner {
+      padding: 18px 22px;
+      border-radius: 16px;
+      border: 1px solid var(--accent-border);
+      background: var(--paid-bg);
+      color: var(--paid-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Big KPI Numbers (Slide 7) */
+    .kpi-num {
+      font-size: clamp(34px, 3.8vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-num {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    /* QR Slide 9 */
+    .qr-wrap {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .qr-card {
+      background: #ffffff;
+      color: #111514;
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      border: 2px solid var(--accent-border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+    }
+
+    .qr-card svg {
+      width: 220px;
+      height: 220px;
+      display: block;
+    }
+
+    /* Bottom Progress Chrome */
+    .chrome-bottom {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 28px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+
+    .dot.active {
+      width: 44px;
+      background: var(--accent);
+    }
+
+    .shortcut-hint {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* Tier-3 Backup Evidence Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 1080px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .shot-card {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-card img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      background: #000;
+    }
+
+    .shot-card .cap {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 900px) {
+      .slide { padding: 24px; min-height: auto; }
+      .grid-2, .grid-3, .grid-4, .pivot-flow, .arch-row, .qr-wrap {
+        grid-template-columns: 1fr;
+      }
+      .arrow-col { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Operator Bar -->
+  <header class="chrome-top">
+    <div class="brand-bar">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>ShopCraft</span>
+      </div>
+      <span class="pill mono">FINAL PITCH DECK · TEAM 2</span>
+      <span id="speakerBadge" class="pill pill-accent">Speaker: Aditya · 0:00</span>
+    </div>
+    <div class="controls-bar">
+      <button type="button" class="btn" id="themeBtn" title="Toggle Dark/Light (T)">Theme (T)</button>
+      <button type="button" class="btn" id="backupBtn" title="Tier-3 Backup Screenshots (B)">Backup Proof (B)</button>
+      <button type="button" class="btn" id="projBtn" title="Hide Chrome for Projector (P)">Projector (P)</button>
+      <a href="https://shopcraft.me" target="_blank" rel="noopener" class="btn btn-primary">Open shopcraft.me ↗</a>
+      <span id="slideCounter" class="counter mono">1 / 9</span>
+    </div>
+  </header>
+
+  <!-- Main 9-Slide Deck -->
+  <main class="stage">
+
+    <!-- SLIDE 1: Title Billboard -->
+    <section class="slide active" data-speaker="Aditya · 0:00 – 0:20">
+      <div class="slide-meta">
+        <span class="eyebrow mono">Capstone Design Final · Fall 2026 · Team 2</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya Kumar Gupta</strong></span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px; max-width:940px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="pill pill-accent mono">LIVE AT SHOPCRAFT.ME</span>
+          <span class="pill mono">MULTI-TENANT SAAS</span>
+          <span class="pill pill-cash mono">NPR · KHALTI V2 + COD</span>
+        </div>
+        <h1 class="hero-title">
+          Commerce built natively for <span class="accent-text">Nepal&rsquo;s craft economy.</span>
+        </h1>
+        <p class="lead">
+          Independent storefronts, 7-province mobile checkout, Khalti &amp; Cash on Delivery, and database-enforced tenant isolation—all in one link.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <span class="eyebrow mono">Live Production</span>
+          <strong class="mono" style="font-size:16px;">https://shopcraft.me</strong>
+          <span style="font-size:13.5px; color:var(--ink-2);">Flagship tenants: <code>/s/brewmellow</code> &amp; <code>/s/pahadi-honey</code></span>
+        </div>
+        <div class="panel">
+          <span class="eyebrow mono">Verified Baseline</span>
+          <strong class="mono" style="font-size:16px;">422 CI Checks Green</strong>
+          <span style="font-size:13.5px; color:var(--ink-2);">259 Django (Postgres FORCE RLS) · 163 Vitest · 0 TS errors</span>
+        </div>
+        <div class="panel">
+          <span class="eyebrow mono">Founding Team</span>
+          <strong style="font-size:16px;">Aditya · Aanchal · Rohit · Kushan</strong>
+          <span style="font-size:13.5px; color:var(--ink-2);">Ulsan College Capstone Design · Target Runtime 12:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: The Instagram / Viber DM Trap -->
+    <section class="slide" data-speaker="Aditya · 0:20 – 1:15">
+      <div class="slide-meta">
+        <span class="eyebrow mono">01 · The Market Problem</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya Kumar Gupta</strong></span>
+      </div>
+
+      <div>
+        <h2 class="slide-title">Leave Instagram &amp; Viber <span class="accent-text">DM chaos</span> behind.</h2>
+        <p class="lead" style="margin-top:10px;">
+          Taking orders in DMs works for 3 buyers a week—until every single sale turns into ten manual messages.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Before: Selling in DMs today</h3>
+            <span class="pill pill-cash mono">Manual Chaos</span>
+          </div>
+          <div class="chat-stack">
+            <div class="chat-bubble">&ldquo;Price please? Is 500g available?&rdquo;</div>
+            <div class="chat-bubble">&ldquo;Location: near Boudha gate, call when outside.&rdquo;</div>
+            <div class="chat-bubble">&ldquo;Sent screenshot on Viber, please confirm.&rdquo;</div>
+          </div>
+          <ul class="clean-list">
+            <li><span class="icon-badge icon-bad">✕</span>Repeating NPR prices and sizes on every chat</li>
+            <li><span class="icon-badge icon-bad">✕</span>Vague landmarks instead of province, district &amp; ward</li>
+            <li><span class="icon-badge icon-bad">✕</span>Hunting payment screenshots before packing</li>
+          </ul>
+        </div>
+
+        <div class="panel panel-winner">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>With your ShopCraft link</h3>
+            <span class="pill pill-accent mono">One Clear Checkout</span>
+          </div>
+          <ul class="clean-list" style="margin-top:6px; font-size:16px; gap:16px;">
+            <li>
+              <span class="icon-badge icon-ok">✓</span>
+              <div><strong>Live NPR Catalog &amp; Variants:</strong><br/>Sizes, weights, and stock always up to date at <code>shopcraft.me/s/your-shop</code>.</div>
+            </li>
+            <li>
+              <span class="icon-badge icon-ok">✓</span>
+              <div><strong>Structured Nepal Checkout:</strong><br/>All 7 provinces + 10-digit <code>98/97</code> validation before any order submits.</div>
+            </li>
+            <li>
+              <span class="icon-badge icon-ok">✓</span>
+              <div><strong>Instant Verified Packing Slips:</strong><br/>Shows green <span class="pill pill-accent mono" style="padding:1px 7px;">PAID</span> (Khalti) or exact <span class="pill pill-cash mono" style="padding:1px 7px;">COD</span> cash to collect.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: The Week 8 -> Week 16 Pivot + Live Demo Launch -->
+    <section class="slide" data-speaker="Aditya · 1:15 – 2:15 → Live Demo (4:15)">
+      <div class="slide-meta">
+        <span class="eyebrow mono">02 · The Post-Midterm Pivot</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya</strong> → hands live demo to <strong>Aanchal</strong></span>
+      </div>
+
+      <div>
+        <h2 class="slide-title">From one coffee shop to a <span class="accent-text">multi-tenant SaaS engine.</span></h2>
+        <p class="lead" style="margin-top:8px;">
+          Midterm feedback challenged us to build a real platform, not a single-store site. We kept <strong>BrewMellow</strong> as Tenant #1 and engineered <strong>ShopCraft</strong> around it.
+        </p>
+      </div>
+
+      <div class="pivot-flow">
+        <div class="panel">
+          <span class="pill mono" style="align-self:flex-start;">WEEK 8 · MIDTERM</span>
+          <h3>Single-Store BrewMellow</h3>
+          <p style="font-size:14.5px; color:var(--ink-2); line-height:1.5;">
+            Verified vertical slice for Himalayan coffee—but built for only one merchant.
+          </p>
+        </div>
+
+        <div class="arrow-col">→</div>
+
+        <div class="panel panel-winner">
+          <span class="pill pill-accent mono" style="align-self:flex-start;">WEEK 16 · SHOPCRAFT PLATFORM</span>
+          <div class="grid-2" style="gap:12px;">
+            <div style="background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px;">
+              <div class="mono" style="font-size:12px; color:var(--accent); font-weight:700;">TENANT #1</div>
+              <strong style="font-size:16px;">/s/brewmellow</strong>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px;">Himalayan micro-lots · Khalti v2 + COD + Merchant Console</p>
+            </div>
+            <div style="background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px;">
+              <div class="mono" style="font-size:12px; color:var(--accent); font-weight:700;">TENANT #2</div>
+              <strong style="font-size:16px;">/s/pahadi-honey</strong>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px;">Wild cliff honey · Isolated theme, catalog &amp; <code>Bag (0)</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-dock">
+        <div>
+          <span class="eyebrow mono">Live Demo Stage (4:15)</span>
+          <div style="font-size:13.5px; color:var(--ink-2); margin-top:2px;">Aanchal (Buyer UX) → Aditya (Khalti v2 + COD) → Rohit (Merchant Ops) → Aditya (Isolation)</div>
+        </div>
+        <div class="demo-links">
+          <a href="https://shopcraft.me" target="_blank" rel="noopener" class="btn">1. Platform ↗</a>
+          <a href="https://shopcraft.me/s/brewmellow" target="_blank" rel="noopener" class="btn btn-primary">2. /s/brewmellow ↗</a>
+          <a href="https://shopcraft.me/merchant/brewmellow/orders" target="_blank" rel="noopener" class="btn">3. Merchant Orders ↗</a>
+          <a href="https://shopcraft.me/s/pahadi-honey" target="_blank" rel="noopener" class="btn">4. /s/pahadi-honey ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Why ShopCraft Wins -->
+    <section class="slide" data-speaker="Aditya · 7:15 – 8:00">
+      <div class="slide-meta">
+        <span class="eyebrow mono">03 · Competitive Edge</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya Kumar Gupta</strong></span>
+      </div>
+
+      <div>
+        <h2 class="slide-title">Why <span class="accent-text">ShopCraft</span> wins Nepal&rsquo;s craft market.</h2>
+      </div>
+
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Instagram / Viber DMs</th>
+            <th>Global SaaS (Shopify)</th>
+            <th class="col-win">ShopCraft</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pricing &amp; Currency</strong></td>
+            <td>Free, but loses orders past 10/day</td>
+            <td>$29+/mo in USD (FX card barrier)</td>
+            <td class="col-win">Rs. 0 Beta → Local NPR SaaS tiers</td>
+          </tr>
+          <tr>
+            <td><strong>Nepal Address &amp; Phone</strong></td>
+            <td>Vague landmarks (&ldquo;near gate&rdquo;)</td>
+            <td>US/EU postal templates</td>
+            <td class="col-win">7 Provinces + 10-digit <code>98/97</code> guard</td>
+          </tr>
+          <tr>
+            <td><strong>Local Payment Rails</strong></td>
+            <td>Manual Viber QR screenshots</td>
+            <td>No native Khalti or COD workflow</td>
+            <td class="col-win">Khalti v2 (<code>pidx</code>) + Instant COD</td>
+          </tr>
+          <tr>
+            <td><strong>Fulfillment &amp; Safety</strong></td>
+            <td>Chat history &amp; spreadsheets</td>
+            <td>Generic shipping labels</td>
+            <td class="col-win">Packing slips + 5-second Undo Toast</td>
+          </tr>
+          <tr>
+            <td><strong>Brand Ownership</strong></td>
+            <td>Algorithm-dependent feed</td>
+            <td>Owned, high setup overhead</td>
+            <td class="col-win">Dedicated <code>/s/your-shop</code> in minutes</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 5: Business Model & Next 90 Days -->
+    <section class="slide" data-speaker="Aditya · 8:00 – 8:45">
+      <div class="slide-meta">
+        <span class="eyebrow mono">04 · Business Model &amp; Roadmap</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya Kumar Gupta</strong></span>
+      </div>
+
+      <div>
+        <h2 class="slide-title">Free to start in beta. <span class="accent-text">Clear path to SaaS revenue.</span></h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel panel-winner">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="pill pill-accent mono">AVAILABLE TODAY</span>
+            <span class="mono" style="font-size:12px; color:var(--ink-3);">No card required</span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:10px; margin-top:4px;">
+            <span class="price-num">Rs. 0</span>
+            <span class="mono" style="font-size:14px; color:var(--ink-2);">/ month during beta</span>
+          </div>
+          <ul class="clean-list">
+            <li><span class="icon-badge icon-ok">✓</span>Zero-friction merchant onboarding to capture craft brands fast</li>
+            <li><span class="icon-badge icon-ok">✓</span><strong>Monetization:</strong> Merchant SaaS tiers (<em>Starter · Growth · Pro</em>) for multi-staff RBAC, analytics &amp; custom domains</li>
+            <li><span class="icon-badge icon-ok">✓</span>Zero recurring subscription friction forced on shoppers</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="pill mono">NEXT 90 DAYS</span>
+            <span class="mono" style="font-size:12px; color:var(--ink-3);">Post-Capstone Growth</span>
+          </div>
+          <h3>Three High-Leverage Unlocks</h3>
+          <ul class="clean-list" style="gap:14px;">
+            <li>
+              <span class="pill pill-accent mono">01</span>
+              <div><strong>Live Merchant Khalti + eSewa:</strong><br/>Self-serve production wallet onboarding in encrypted store settings.</div>
+            </li>
+            <li>
+              <span class="pill pill-accent mono">02</span>
+              <div><strong>SMS/WhatsApp Alerts + Courier Labels:</strong><br/>Automated buyer status updates and direct courier dispatch integration.</div>
+            </li>
+            <li>
+              <span class="pill pill-accent mono">03</span>
+              <div><strong>Custom <code>.com.np</code> &amp; <code>.com</code> Domains:</strong><br/>Let growing craft brands map their own domain over ShopCraft.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Engineering Moat -->
+    <section class="slide" data-speaker="Aditya · 8:45 – 9:30">
+      <div class="slide-meta">
+        <span class="eyebrow mono">05 · Engineering Moat &amp; Architecture</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya Kumar Gupta</strong></span>
+      </div>
+
+      <div>
+        <h2 class="slide-title">Built to isolate every tenant <span class="accent-text">at the database engine.</span></h2>
+      </div>
+
+      <div class="arch-row">
+        <div class="panel">
+          <span class="eyebrow mono">Frontend · Vercel</span>
+          <h3>Next.js 16.3.5 + React 19</h3>
+          <p style="font-size:14px; color:var(--ink-2); line-height:1.45;">
+            3 strictly separated surfaces (<code>/</code>, <code>/s/[storeSlug]</code>, <code>/merchant/[storeSlug]</code>) guarded by <code>check:surfaces</code>.
+          </p>
+        </div>
+        <div class="arrow-col">⇄</div>
+        <div class="panel">
+          <span class="eyebrow mono">Backend · Heroku</span>
+          <h3>Django 6.1.1 + DRF</h3>
+          <p style="font-size:14px; color:var(--ink-2); line-height:1.45;">
+            <code>TenantDatabaseContext</code>, server-authoritative paisa totals, idempotent Khalti <code>epayment/lookup/</code>, and <code>/api/health/</code>.
+          </p>
+        </div>
+        <div class="arrow-col">⇄</div>
+        <div class="panel">
+          <span class="eyebrow mono">Database · Neon</span>
+          <h3>PostgreSQL 16</h3>
+          <p style="font-size:14px; color:var(--ink-2); line-height:1.45;">
+            Restricted role <code>shopcraft_app</code> executes queries under strict row-level policies (local dev defaults to zero-secret SQLite).
+          </p>
+        </div>
+      </div>
+
+      <div class="rls-banner">
+        <div>
+          <div class="mono" style="font-size:12px; font-weight:700; letter-spacing:0.08em;">DEFENSE-IN-DEPTH ISOLATION</div>
+          <div style="font-size:20px; font-weight:700; margin-top:2px;">11-Table PostgreSQL <code>FORCE ROW LEVEL SECURITY</code></div>
+          <div style="font-size:14px; opacity:0.92; margin-top:2px;">Cross-store API probes return <strong>HTTP 404 Not Found</strong>—leaking zero existence hints and verified under <code>NOSUPERUSER NOBYPASSRLS</code>.</div>
+        </div>
+        <span class="pill mono" style="background:rgba(0,0,0,0.22); color:inherit; border-color:currentColor;">test_isolation.py PASS</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: Verified Quality & Honest Scope (Kushan) -->
+    <section class="slide" data-speaker="Kushan · 9:30 – 10:30 (Rohit taps slide)">
+      <div class="slide-meta">
+        <span class="eyebrow mono">06 · Capstone QA &amp; Honest Boundaries</span>
+        <span class="speaker-tag">Speaker: <strong>Kushan Sunuwar (@Kushan2191)</strong></span>
+      </div>
+
+      <div>
+        <h2 class="slide-title">422 automated checks green. <span class="accent-text">Zero hidden boundaries.</span></h2>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel panel-winner">
+          <div class="kpi-num">422</div>
+          <h3>CI Checks Passing</h3>
+          <p style="font-size:14px; color:var(--ink-2);">259 Django tests (Postgres 16 <code>FORCE RLS</code>) + 163/163 Vitest suites in CI Run #119 (<code>0a9fc9c</code>).</p>
+        </div>
+        <div class="panel">
+          <div class="kpi-num">0</div>
+          <h3>Type &amp; Surface Errors</h3>
+          <p style="font-size:14px; color:var(--ink-2);">Clean <code>tsc --noEmit</code>, ESLint, and <code>SURFACE_ISOLATION_OK</code> across platform, storefront &amp; console.</p>
+        </div>
+        <div class="panel">
+          <div class="kpi-num mono" style="font-size:36px;">f2b4096</div>
+          <h3>Cancel Recovery &amp; Handoff</h3>
+          <p style="font-size:14px; color:var(--ink-2);">Fixed live Khalti HTTP 400 cancel bug (<code>#51/#67</code>) + zero-secret SQLite setup in <code>setup-guide.md</code>.</p>
+        </div>
+      </div>
+
+      <div class="panel" style="border-color:var(--danger-border); background:var(--danger-bg);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="color:var(--danger-ink); font-size:15px;">Transparent Engineering Boundaries (No Fake Claims)</strong>
+          <span class="pill pill-danger mono">HONEST SCOPE</span>
+        </div>
+        <div class="grid-3" style="gap:14px; font-size:13.5px; color:var(--ink-2);">
+          <div><strong>1. Sandbox Payments Only:</strong> Khalti runs in official Sandbox v2—zero real fiat currency moves today.</div>
+          <div><strong>2. Open Hardware Check:</strong> Physical iPhone Safari keyboard ergonomics remain open in <code>Issue #52</code> (390px emulated passes).</div>
+          <div><strong>3. Deliberate Scope Cuts:</strong> Shopper recurring billing, live courier GPS &amp; AI quizzes cut in <code>PR #45</code> to protect core reliability.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: The Founding Team -->
+    <section class="slide" data-speaker="Aditya · 10:30 – 11:30">
+      <div class="slide-meta">
+        <span class="eyebrow mono">07 · Founding Team &amp; Code Ownership</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya Kumar Gupta</strong></span>
+      </div>
+
+      <div>
+        <h2 class="slide-title">Four owners. <span class="accent-text">Every layer independently verified.</span></h2>
+      </div>
+
+      <div class="grid-4">
+        <div class="panel panel-winner">
+          <span class="pill pill-accent mono" style="align-self:flex-start;">LEAD · @notyouradhee</span>
+          <h3>Aditya Kumar Gupta</h3>
+          <p style="font-size:13.5px; color:var(--ink-2); line-height:1.45;">
+            Post-midterm SaaS pivot, 11-table PostgreSQL RLS, Khalti v2 + <code>f2b4096</code> cancel fix, production deploy &amp; handoff docs.
+          </p>
+        </div>
+        <div class="panel">
+          <span class="pill mono" style="align-self:flex-start;">UX · @jaasly07</span>
+          <h3>Aanchal Chand Thakuri</h3>
+          <p style="font-size:13.5px; color:var(--ink-2); line-height:1.45;">
+            Buyer storefront UX, 360/390px mobile viewport ergonomics, WCAG AA contrast, and 7-province Nepal checkout.
+          </p>
+        </div>
+        <div class="panel">
+          <span class="pill mono" style="align-self:flex-start;">OPS · @Rohit-coder201</span>
+          <h3>Rohit Chhantyal</h3>
+          <p style="font-size:13.5px; color:var(--ink-2); line-height:1.45;">
+            Order lifecycle state machine, 5-second undo toast, <code>/api/health/</code> uptime probe, and CI Postgres <code>FORCE RLS</code> checks.
+          </p>
+        </div>
+        <div class="panel">
+          <span class="pill mono" style="align-self:flex-start;">QA · @Kushan2191</span>
+          <h3>Kushan Sunuwar</h3>
+          <p style="font-size:13.5px; color:var(--ink-2); line-height:1.45;">
+            Main stage demo operator, independent non-author QA (<code>#51/#67</code>), and zero-secret clean-clone setup verification.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Live QR Close -->
+    <section class="slide" data-speaker="Aditya · 11:30 – 12:00">
+      <div class="slide-meta">
+        <span class="eyebrow mono">08 · Try ShopCraft Today</span>
+        <span class="speaker-tag">Speaker: <strong>Aditya Kumar Gupta</strong></span>
+      </div>
+
+      <div class="qr-wrap">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <span class="pill pill-accent mono" style="align-self:flex-start;">OPEN BETA LIVE NOW</span>
+          <h1 class="hero-title" style="font-size:clamp(34px, 4.1vw, 52px);">
+            Every Nepali craft brand deserves <span class="accent-text">its own store link.</span>
+          </h1>
+          <p class="lead">
+            Localized for Nepal. Isolated at the database layer. Live today at <strong>shopcraft.me</strong>.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+            <a href="https://shopcraft.me" target="_blank" rel="noopener" class="btn btn-primary" style="padding:10px 16px; font-size:14px;">https://shopcraft.me ↗</a>
+            <a href="https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design" target="_blank" rel="noopener" class="btn" style="padding:10px 16px; font-size:14px;">GitHub Repository ↗</a>
+          </div>
+          <div class="mono" style="font-size:15px; font-weight:700; color:var(--accent); margin-top:6px;">
+            Thank you — ready for your questions.
+          </div>
+        </div>
+
+        <div class="qr-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code for https://shopcraft.me">
+            <rect width="29" height="29" fill="#ffffff"/>
+            <path fill="#111514" d="M2,2h7v1h-7zM10,2h1v1h-1zM13,2h1v1h-1zM16,2h1v1h-1zM18,2h1v1h-1zM20,2h7v1h-7zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h2v1h-2zM20,3h1v1h-1zM26,3h1v1h-1zM2,4h1v1h-1zM4,4h3v1h-3zM8,4h1v1h-1zM10,4h1v1h-1zM12,4h2v1h-2zM15,4h1v1h-1zM17,4h1v1h-1zM20,4h1v1h-1zM22,4h3v1h-3zM26,4h1v1h-1zM2,5h1v1h-1zM4,5h3v1h-3zM8,5h1v1h-1zM11,5h1v1h-1zM13,5h1v1h-1zM15,5h1v1h-1zM20,5h1v1h-1zM22,5h3v1h-3zM26,5h1v1h-1zM2,6h1v1h-1zM4,6h3v1h-3zM8,6h1v1h-1zM10,6h2v1h-2zM14,6h3v1h-3zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h3v1h-3zM26,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h2v1h-2zM14,7h1v1h-1zM16,7h1v1h-1zM18,7h1v1h-1zM20,7h1v1h-1zM26,7h1v1h-1zM2,8h7v1h-7zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h7v1h-7zM15,9h1v1h-1zM17,9h2v1h-2zM2,10h1v1h-1zM5,10h10v1h-10zM16,10h4v1h-4zM22,10h1v1h-1zM24,10h3v1h-3zM3,11h3v1h-3zM7,11h1v1h-1zM12,11h3v1h-3zM16,11h2v1h-2zM21,11h5v1h-5zM3,12h1v1h-1zM5,12h2v1h-2zM8,12h1v1h-1zM10,12h3v1h-3zM14,12h1v1h-1zM17,12h3v1h-3zM21,12h1v1h-1zM23,12h1v1h-1zM26,12h1v1h-1zM3,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM10,13h5v1h-5zM16,13h1v1h-1zM18,13h3v1h-3zM23,13h4v1h-4zM3,14h1v1h-1zM8,14h3v1h-3zM13,14h1v1h-1zM15,14h4v1h-4zM20,14h1v1h-1zM26,14h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM12,15h1v1h-1zM14,15h1v1h-1zM16,15h3v1h-3zM22,15h1v1h-1zM25,15h1v1h-1zM2,16h3v1h-3zM6,16h3v1h-3zM10,16h1v1h-1zM12,16h1v1h-1zM16,16h4v1h-4zM22,16h5v1h-5zM2,17h1v1h-1zM4,17h1v1h-1zM9,17h1v1h-1zM11,17h2v1h-2zM14,17h6v1h-6zM21,17h1v1h-1zM23,17h2v1h-2zM26,17h1v1h-1zM2,18h1v1h-1zM5,18h7v1h-7zM13,18h2v1h-2zM17,18h6v1h-6zM24,18h2v1h-2zM10,19h2v1h-2zM13,19h1v1h-1zM17,19h2v1h-2zM22,19h1v1h-1zM24,19h2v1h-2zM2,20h7v1h-7zM10,20h3v1h-3zM14,20h3v1h-3zM18,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM26,20h1v1h-1zM2,21h1v1h-1zM8,21h1v1h-1zM10,21h1v1h-1zM13,21h1v1h-1zM15,21h1v1h-1zM17,21h2v1h-2zM22,21h1v1h-1zM26,21h1v1h-1zM2,22h1v1h-1zM4,22h3v1h-3zM8,22h1v1h-1zM10,22h2v1h-2zM13,22h1v1h-1zM15,22h1v1h-1zM17,22h6v1h-6zM25,22h2v1h-2zM2,23h1v1h-1zM4,23h3v1h-3zM8,23h1v1h-1zM10,23h1v1h-1zM12,23h1v1h-1zM14,23h2v1h-2zM17,23h1v1h-1zM19,23h2v1h-2zM25,23h2v1h-2zM2,24h1v1h-1zM4,24h3v1h-3zM8,24h1v1h-1zM11,24h1v1h-1zM13,24h1v1h-1zM15,24h1v1h-1zM17,24h1v1h-1zM22,24h5v1h-5zM2,25h1v1h-1zM8,25h1v1h-1zM12,25h4v1h-4zM19,25h4v1h-4zM24,25h3v1h-3zM2,26h7v1h-7zM10,26h1v1h-1zM13,26h3v1h-3zM18,26h3v1h-3zM23,26h1v1h-1zM26,26h1v1h-1z"/>
+          </svg>
+          <div style="text-align:center;">
+            <div class="mono" style="font-size:13px; font-weight:700;">https://shopcraft.me</div>
+            <div style="font-size:12px; color:#525856;">Scan to test on your phone</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Progress & Navigation -->
+  <footer class="chrome-bottom">
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn" id="prevBtn">← Prev</button>
+      <button type="button" class="btn" id="nextBtn">Next →</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="shortcut-hint mono">
+      Keys: ←/→ or Space · 1–9 Jump · T Theme · P Projector · F Fullscreen · B Backup Proof
+    </div>
+  </footer>
+
+  <!-- Tier-3 Offline Backup Evidence Drawer -->
+  <div class="drawer-backdrop" id="backupDrawer" role="dialog" aria-modal="true" aria-label="Tier-3 Backup Screenshots">
+    <div class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <span class="eyebrow mono">Tier-3 Fallback Evidence</span>
+          <h3 style="font-size:20px; margin-top:2px;">Verified Production &amp; Rehearsal Screenshots</h3>
+        </div>
+        <button type="button" class="btn" id="closeBackupBtn">Close (Esc)</button>
+      </div>
+      <div class="shot-grid">
+        <a class="shot-card" href="../week-12/evidence/screenshots/w12-01-brewmellow-template-cart-persistence.png" target="_blank">
+          <img src="../week-12/evidence/screenshots/w12-01-brewmellow-template-cart-persistence.png" alt="BrewMellow bag persistence" />
+          <div class="cap"><strong>w12-01:</strong> BrewMellow storefront &amp; cart persistence</div>
+        </a>
+        <a class="shot-card" href="../week-12/evidence/screenshots/w12-04-mobile-390-checkout-validation.png" target="_blank">
+          <img src="../week-12/evidence/screenshots/w12-04-mobile-390-checkout-validation.png" alt="390px mobile checkout validation" />
+          <div class="cap"><strong>w12-04:</strong> 390px mobile pre-POST phone validation</div>
+        </a>
+        <a class="shot-card" href="../week-12/evidence/screenshots/w12-08-khalti-sandbox-order-br-2026-0005-paid.png" target="_blank">
+          <img src="../week-12/evidence/screenshots/w12-08-khalti-sandbox-order-br-2026-0005-paid.png" alt="Khalti Sandbox PAID invoice" />
+          <div class="cap"><strong>w12-08:</strong> Khalti Sandbox PAID invoice (#BR-2026-0005)</div>
+        </a>
+        <a class="shot-card" href="../week-12/evidence/screenshots/w12-09-merchant-orders-queue-khalti-verified.png" target="_blank">
+          <img src="../week-12/evidence/screenshots/w12-09-merchant-orders-queue-khalti-verified.png" alt="Merchant orders queue" />
+          <div class="cap"><strong>w12-09:</strong> Merchant fulfillment queue &amp; verified PAID badge</div>
+        </a>
+        <a class="shot-card" href="../week-12/evidence/screenshots/w12-11-live-khalti-cancel-recovered.png" target="_blank">
+          <img src="../week-12/evidence/screenshots/w12-11-live-khalti-cancel-recovered.png" alt="Khalti cancel recovery" />
+          <div class="cap"><strong>w12-11:</strong> Khalti cancel recovery fixed in f2b4096</div>
+        </a>
+        <a class="shot-card" href="../week-12/evidence/screenshots/w12-03-pahadi-honey-template-bag-isolation.png" target="_blank">
+          <img src="../week-12/evidence/screenshots/w12-03-pahadi-honey-template-bag-isolation.png" alt="Pahadi Honey tenant isolation" />
+          <div class="cap"><strong>w12-03:</strong> Pahadi Honey multi-tenant zero bag bleed</div>
+        </a>
+        <a class="shot-card" href="evidence/screenshots/w14-01-rehearsal-brewmellow-bag-reload.png" target="_blank">
+          <img src="evidence/screenshots/w14-01-rehearsal-brewmellow-bag-reload.png" alt="Week 14 rehearsal reload" />
+          <div class="cap"><strong>w14-01:</strong> Week 14 rehearsal — 683ms reload persistence</div>
+        </a>
+        <a class="shot-card" href="evidence/screenshots/w14-02-rehearsal-cod-order-br-2026-0009.png" target="_blank">
+          <img src="evidence/screenshots/w14-02-rehearsal-cod-order-br-2026-0009.png" alt="Week 14 COD order confirmed" />
+          <div class="cap"><strong>w14-02:</strong> Week 14 rehearsal — 2.74s COD #BR-2026-0009</div>
+        </a>
+        <a class="shot-card" href="evidence/screenshots/w14-03-rehearsal-pahadi-honey-zero-bag.png" target="_blank">
+          <img src="evidence/screenshots/w14-03-rehearsal-pahadi-honey-zero-bag.png" alt="Week 14 Pahadi Honey Bag 0" />
+          <div class="cap"><strong>w14-03:</strong> Week 14 rehearsal — /s/pahadi-honey Bag (0)</div>
+        </a>
+        <a class="shot-card" href="evidence/screenshots/w14-04-checkout-keyboard-focus-audit.png" target="_blank">
+          <img src="evidence/screenshots/w14-04-checkout-keyboard-focus-audit.png" alt="Week 14 keyboard focus audit" />
+          <div class="cap"><strong>w14-04:</strong> Week 14 — 12-control Tab keyboard audit</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("slideCounter");
+      const speakerBadge = document.getElementById("speakerBadge");
+      const dotsWrap = document.getElementById("dots");
+      const backupDrawer = document.getElementById("backupDrawer");
+      let index = 0;
+
+      slides.forEach((_, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot" + (i === 0 ? " active" : "");
+        dot.ariaLabel = "Go to slide " + (i + 1);
+        dot.addEventListener("click", () => go(i));
+        dotsWrap.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsWrap.querySelectorAll(".dot"));
+
+      function go(next) {
+        if (next < 0) next = 0;
+        if (next >= slides.length) next = slides.length - 1;
+        slides[index].classList.remove("active");
+        dots[index].classList.remove("active");
+        index = next;
+        slides[index].classList.add("active");
+        dots[index].classList.add("active");
+        counter.textContent = (index + 1) + " / " + slides.length;
+        speakerBadge.textContent = "Speaker: " + (slides[index].dataset.speaker || "Team 2");
+        if (window.location.hash !== "#slide-" + (index + 1)) {
+          history.replaceState(null, "", "#slide-" + (index + 1));
+        }
+      }
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      if (hashMatch) {
+        const n = parseInt(hashMatch[1], 10) - 1;
+        if (n >= 0 && n < slides.length) go(n);
+      }
+
+      document.getElementById("prevBtn").addEventListener("click", () => go(index - 1));
+      document.getElementById("nextBtn").addEventListener("click", () => go(index + 1));
+
+      document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+      document.getElementById("projBtn").addEventListener("click", toggleProjector);
+      document.getElementById("backupBtn").addEventListener("click", () => toggleBackup(true));
+      document.getElementById("closeBackupBtn").addEventListener("click", () => toggleBackup(false));
+      backupDrawer.addEventListener("click", (e) => {
+        if (e.target === backupDrawer) toggleBackup(false);
+      });
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      }
+
+      function toggleProjector() {
+        document.body.classList.toggle("projector-mode");
+      }
+
+      function toggleBackup(force) {
+        const open = typeof force === "boolean" ? force : !backupDrawer.classList.contains("open");
+        backupDrawer.classList.toggle("open", open);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const k = e.key;
+        if (k === "Escape") {
+          toggleBackup(false);
+          return;
+        }
+        if (backupDrawer.classList.contains("open")) return;
+
+        if (k === "ArrowRight" || k === "ArrowDown" || k === " " || k === "PageDown") {
+          e.preventDefault();
+          go(index + 1);
+        } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") {
+          e.preventDefault();
+          go(index - 1);
+        } else if (k >= "1" && k <= "9") {
+          go(parseInt(k, 10) - 1);
+        } else if (k === "t" || k === "T") {
+          toggleTheme();
+        } else if (k === "p" || k === "P") {
+          toggleProjector();
+        } else if (k === "b" || k === "B") {
+          toggleBackup();
+        } else if (k === "f" || k === "F") {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
