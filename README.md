@@ -81,18 +81,22 @@ ShopCraft runs a Next.js App Router frontend communicating via same-origin `/api
 
 ```mermaid
 flowchart TD
-    U["Shopper / Merchant Browser"] --> FE["Next.js 16 App Router (frontend/src/app)"]
-    subgraph Surfaces ["Three Isolated UI Surfaces (enforced by check-surfaces.mjs)"]
-        P["Platform Landing & Onboarding (/, /login, /signup, /merchant/new)"]
-        S["Tenant Storefronts (/s/[storeSlug], checkout, khalti-return, account)"]
-        M["Merchant Console (/merchant/[storeSlug], orders, products, analytics, settings)"]
+    U["Shopper or Merchant Browser"] --> FE["Next.js 16 App Router"]
+    subgraph Surfaces[Three Isolated UI Surfaces]
+        P["Platform: /, /login, /signup, /merchant/new"]
+        S["Storefronts: /s/storeSlug, checkout, account"]
+        M["Merchant Console: /merchant/storeSlug"]
     end
-    FE --> Surfaces
-    Surfaces -->|"Same-origin /api/* REST + Session Cookie / CSRF"| API["Django 6.1.1 + DRF API (backend/)"]
-    API -->|"TenantDatabaseContext & StoreScopedManager"| DB["PostgreSQL 16 (FORCE RLS on 11 tables) / Local SQLite"]
-    API -->|"epayment/initiate + epayment/lookup"| KH["Khalti Sandbox ePayment v2"]
-    API -->|"6-digit OTP email"| EM["Resend HTTP API / SMTP"]
-    API -->|"Signed image uploads"| CL["Cloudinary (or local dev media)"]
+    FE --> P
+    FE --> S
+    FE --> M
+    P -->|Same-origin REST API + CSRF| API["Django 6.1.1 + DRF API"]
+    S -->|Same-origin REST API + CSRF| API
+    M -->|Same-origin REST API + CSRF| API
+    API -->|TenantDatabaseContext + StoreScopedManager| DB["PostgreSQL 16 FORCE RLS 11 tables / SQLite local"]
+    API -->|epayment initiate + lookup| KH["Khalti Sandbox ePayment v2"]
+    API -->|6-digit OTP email| EM["Resend HTTP API or SMTP"]
+    API -->|Signed image uploads| CL["Cloudinary or local dev media"]
 ```
 
 - **Architecture Sketch:** [`docs/week-13/architecture-sketch.md`](docs/week-13/architecture-sketch.md)
