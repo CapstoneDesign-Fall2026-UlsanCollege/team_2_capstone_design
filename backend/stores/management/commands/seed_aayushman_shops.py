@@ -491,6 +491,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         with transaction.atomic():
+            source_khalti = (
+                Store.objects.filter(slug="brewmellow")
+                .exclude(khalti_secret_key_encrypted="")
+                .first()
+            )
             owner, created = User.objects.get_or_create(
                 email=OWNER_EMAIL,
                 defaults={
@@ -530,6 +535,13 @@ class Command(BaseCommand):
                         "is_active": True,
                     },
                 )
+
+                if not store.khalti_secret_key_encrypted and source_khalti is not None:
+                    store.khalti_mode = source_khalti.khalti_mode
+                    store.khalti_secret_key_encrypted = source_khalti.khalti_secret_key_encrypted
+                    store.save(
+                        update_fields=["khalti_mode", "khalti_secret_key_encrypted", "updated_at"]
+                    )
 
                 StoreMembership.objects.update_or_create(
                     store=store,
