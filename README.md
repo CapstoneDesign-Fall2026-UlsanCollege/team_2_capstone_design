@@ -324,6 +324,7 @@ curl http://127.0.0.1:8000/api/health/
 
 | Milestone | Document | Summary |
 |---|---|---|
+| **Week 16 (Final)** | [**Final Presentation Slides (PDF / PPTX)**](docs/week-16/ShopCraft_Final_Presentation.pdf) | Final 13-slide pitch deck ([`PDF`](docs/week-16/ShopCraft_Final_Presentation.pdf) · [`PPTX`](docs/week-16/ShopCraft_Final_Presentation.pptx)) synced to the 3-speaker side-by-side demo |
 | **Week 16 (Final)** | [**Week 16 Weekly Report**](docs/week-16/weekly-report.md) | Final demo & presentation evidence, speaker roles, honest boundaries, and handoff bridge |
 | **Week 16 (Final)** | [**Contribution Audit & Receipts**](docs/week-16/contribution-receipt-audit.md) | Team contribution audit and individual receipts in [`docs/week-16/receipts/`](docs/week-16/receipts/) |
 | **Week 15** | [**Final Readiness Report & Bug Status**](docs/week-15/final-readiness-report.md) | Readiness gate, [`final-readiness-checklist.md`](docs/week-15/final-readiness-checklist.md), and [`bug-status.md`](docs/week-15/bug-status.md) (`0` Blockers / `0` Major) |
@@ -338,6 +339,7 @@ curl http://127.0.0.1:8000/api/health/
 
 | Week | Document | Summary |
 |---|---|---|
+| **Week 16** | [`docs/week-16/ShopCraft_Final_Presentation.pdf`](docs/week-16/ShopCraft_Final_Presentation.pdf) | Final 13-slide presentation deck ([`PPTX`](docs/week-16/ShopCraft_Final_Presentation.pptx) · [`PDF`](docs/week-16/ShopCraft_Final_Presentation.pdf)) |
 | **Week 16** | [`docs/week-16/weekly-report.md`](docs/week-16/weekly-report.md) | Final Weekly Report |
 | **Week 16** | [`docs/week-16/contribution-receipt-audit.md`](docs/week-16/contribution-receipt-audit.md) | Weeks 9–16 contribution receipt audit |
 | **Week 16** | [`docs/week-16/receipts/`](docs/week-16/receipts/) | Individual Week 16 receipts (`receipt-aditya.md`, `receipt-kushan.md`, `receipt-rohit.md`, `receipt-aanchal.md`) |
