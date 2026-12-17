@@ -1,315 +1,398 @@
-# 🛍️ ShopCraft: Multi-Tenant E-Commerce Platform for Nepal's Craft Economy
+# ShopCraft
 
-[![Live Deployed App](https://img.shields.io/badge/Production-Live%20at%20shopcraft.me-success?style=for-the-badge&logo=vercel)](https://shopcraft.me)
-[![Backend Tests](https://img.shields.io/badge/Django%20Tests-259%20Tests%20OK-brightgreen?style=for-the-badge&logo=django)](backend/stores/tests/test_isolation.py)
-[![Frontend Tests](https://img.shields.io/badge/Vitest-163%2F163%20Passing-blue?style=for-the-badge&logo=vitest)](frontend/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-0%20Errors-blue?style=for-the-badge&logo=typescript)](frontend/)
-[![Payment Gateway](https://img.shields.io/badge/Khalti-Sandbox%20v2%20Verified-purple?style=for-the-badge)](docs/week-09/core-demo-evidence-matrix.md)
-[![Course](https://img.shields.io/badge/Capstone%20Design-Fall%202026-orange?style=for-the-badge)](https://github.com/CapstoneDesign-Fall2026-UlsanCollege)
+**Multi-tenant e-commerce platform engineered for Nepal's independent craft economy** — NPR pricing, 7-province checkout, server-verified Khalti ePayment v2 + Cash on Delivery fallback, and 11-table PostgreSQL Row-Level Security.
 
-Welcome to the official repository of **ShopCraft** (Team 2 Capstone Design, Ulsan College — Fall 2026).
+**Team:** Team 2 (Capstone Design, Ulsan College — Fall 2026) · **Last updated:** December 17, 2026 · **Verified baseline:** [`0a9fc9c`](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/commit/0a9fc9c) ([CI Run #119](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/actions/runs/46838380141))
 
----
+[![Live Production](https://img.shields.io/badge/Production-shopcraft.me-16a34a?style=flat-square)](https://shopcraft.me)
+[![CI Run #119](https://img.shields.io/badge/CI%20Run%20%23119-422%20checks%20passing-16a34a?style=flat-square)](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/actions/runs/46838380141)
+[![Backend](https://img.shields.io/badge/Django%206.1.1-259%20tests-092e20?style=flat-square)](backend/stores/tests/test_isolation.py)
+[![Frontend](https://img.shields.io/badge/Next.js%2016.3.5-163%2F163%20Vitest%20%C2%B7%200%20TS%20errors-0284c7?style=flat-square)](frontend/package.json)
+[![Payments](https://img.shields.io/badge/Payments-Khalti%20Sandbox%20v2%20%2B%20COD-6d28d9?style=flat-square)](docs/week-09/core-demo-evidence-matrix.md)
 
-## 📌 Executive Summary & Post-Midterm Architectural Pivot
-
-### From Single-Store (BrewMellow) to Multi-Tenant Platform (ShopCraft)
-During our Midterm review (where Team 2 was the only team rated **Exceeds** in `Week 8/grades.md`), classroom feedback challenged our team:
-> *“Building a bespoke website for a single coffee shop limits senior engineering depth and scalability. Independent craft producers across Nepal (specialty coffee roasters, wild cliff honey harvesters, handloom weavers) lack an accessible, localized e-commerce engine with native digital wallets (Khalti), localized provincial addresses (Provinces 1–7), and enterprise-grade tenant data isolation.”*
-
-In response, we executed a deliberate post-midterm architectural pivot:
-1. **Platform Identity:** Renamed the project to **ShopCraft** — a multi-tenant e-commerce SaaS engine built specifically for Nepal's craft economy.
-2. **Flagship Store #1 (BrewMellow):** Preserved all coffee research by hosting **BrewMellow** (`/s/brewmellow`) as our flagship pilot tenant, featuring single-origin Himalayan coffees from Gulmi, Ilam, and Nuwakot.
-3. **Store #2 (Pahadi Honey):** Seeded **Pahadi Honey** (`/s/pahadi-honey`) to rigorously verify multi-tenant isolation and cross-store data security.
-4. **Verified Localized Payments:** Implemented server-side **Khalti Sandbox ePayment v2** (`epayment/lookup/` with `pidx` verification) alongside an instant **Cash on Delivery (COD)** fallback.
-5. **Rigorous Data Isolation:** Enforced PostgreSQL Row-Level Security (RLS) and Django `TenantDatabaseContext`, backed by automated backend isolation tests proving that Store Owner A receives HTTP 404 on Store B's endpoints.
-
-> **Out of scope: subscriptions/recurring billing for shoppers.** All purchases are handled as direct one-time orders (Khalti + Cash on Delivery). Merchant SaaS tiers (Growth/Pro) manage merchant platform access.
+[Overview](#overview--target-users) · [Live Demo](#live-demo--visual-preview) · [Features](#what-works-now) · [Architecture](#system-architecture--repository-structure) · [Tech Stack](#tech-stack--verified-versions) · [Quick Start](#quick-start--local-development-clean-clone-zero-secrets) · [Deployment](#environment-configuration--production-deployment) · [Testing](#testing--verification) · [Known Limits](#known-limitations-honest-boundaries--post-beta-roadmap) · [Documentation](#documentation--capstone-deliverables) · [Team](#engineering-team--roles)
 
 ---
 
-## 🏗️ System Architecture & Tenant Hierarchy
+## Overview & Target Users
 
-ShopCraft operates a unified Next.js + Django full-stack architecture divided into three strictly isolated surfaces:
+**ShopCraft** is a full-stack multi-tenant e-commerce SaaS engine built so independent craft producers across Nepal can launch branded online storefronts with localized Nepali delivery validation, native Khalti digital payments, Cash on Delivery (COD) support, and database-enforced tenant isolation.
 
-```
-                                  ┌────────────────────────────────────────────────────────┐
-                                  │                  SHOPCRAFT PLATFORM                    │
-                                  │                   https://shopcraft.me                 │
-                                  └───────────────────────────┬────────────────────────────┘
-                                                              │
-                    ┌─────────────────────────────────────────┴─────────────────────────────────────────┐
-                    ▼                                                                                   ▼
-   ┌─────────────────────────────────┐                                                 ┌─────────────────────────────────┐
-   │       STOREFRONT SURFACE        │                                                 │    MERCHANT CONSOLE SURFACE     │
-   │    Route: /s/[storeSlug]        │                                                 │   Route: /merchant/[storeSlug]  │
-   ├─────────────────────────────────┤                                                 ├─────────────────────────────────┤
-   │ • Tenant #1: /s/brewmellow      │                                                 │ • Polaris-style operations UI   │
-   │   (Himalayan Specialty Coffee)  │                                                 │ • Product & Variant management  │
-   │ • Tenant #2: /s/pahadi-honey    │                                                 │ • Real-time order fulfillment   │
-   │   (Wild Cliff Honey)            │                                                 │ • 5-second undo transition toast│
-   │ • Single-screen localized       │                                                 │ • Encrypted per-store gateway   │
-   │   checkout (Provinces 1–7)      │                                                 │   credentials (Khalti keys)     │
-   │ • Khalti Sandbox v2 & COD       │                                                 │ • Customer directory & history  │
-   └────────────────┬────────────────┘                                                 └────────────────┬────────────────┘
-                    │                                                                                   │
-                    └─────────────────────────────────────────┬─────────────────────────────────────────┘
-                                                              │ REST API + JSON
-                                                              ▼
-                                  ┌────────────────────────────────────────────────────────┐
-                                  │                 DJANGO REST BACKEND                    │
-                                  │  • TenantDatabaseContext & StoreScopedManager          │
-                                  │  • Server-authoritative price & order totals in paisa  │
-                                  │  • Idempotent Khalti callback verification with pidx   │
-                                  │  • Status state machine (PAID → PROCESSING → SHIPPED)  │
-                                  └───────────────────────────┬────────────────────────────┘
-                                                              │
-                                                              ▼
-                                  ┌────────────────────────────────────────────────────────┐
-                                  │             POSTGRESQL / NEON DATABASE                 │
-                                  │  • Row-Level Security (RLS) Policies on 11 tables      │
-                                  │  • Restricted database role: shopcraft_app             │
-                                  │  • Cross-tenant queries blocked at SQL engine level    │
-                                  └────────────────────────────────────────────────────────┘
-```
+Following our Midterm review (where Team 2 was rated **Exceeds**), we pivoted from a single standalone coffee shop (**BrewMellow**) to the **ShopCraft** multi-tenant engine—preserving BrewMellow (`/s/brewmellow`) as our flagship Tenant #1 while adding **Pahadi Honey** (`/s/pahadi-honey`) and multi-store provisioning to prove strict cross-tenant isolation.
+
+### Target Users
+
+- **Independent Nepali Craft Producers:** Specialty coffee roasters, wild honey harvesters, tea and botanical makers, apparel studios, and artisans who want their own direct-to-consumer storefront without marketplace clutter or Shopify's lack of native Khalti and Nepal 7-province addressing.
+- **Nepali Online Shoppers:** Mobile-first buyers who want clean product configuration, localized province/municipality/ward checkout with `98`/`97` phone validation, and instant choice between Khalti wallet payments and Cash on Delivery.
 
 ---
 
-## 🚀 Key Platform Features
+## Live Demo & Visual Preview
 
-- **Multi-Tenant PostgreSQL Row-Level Security (RLS):** 11 tenant-owned database tables enforce strict isolation via `tenant_isolation_policy`. Cross-store API queries return `HTTP 404 Not Found`.
-- **Dual-Rail Checkout (Khalti Sandbox v2 + Cash on Delivery):**
-  - **Khalti ePayment v2:** Official sandbox redirect flow using test phone `9800000000` / OTP `987654`; verified server-side via `epayment/lookup/`.
-  - **Cash on Delivery (COD):** Zero-network instant offline checkout providing an unbreakable demo fallback.
-- **Localized Nepali Address Validation:** Enforces Nepal's 7 Provinces (Bagmati, Gandaki, Koshi, Lumbini, Madhesh, Karnali, Sudurpashchim) with 10-digit mobile number validation.
-- **Merchant Operations Console (`/merchant/[storeSlug]`):** Real-time order fulfillment queue, product variant editor, and delivery packing slip generation with 5-second undo toast actions.
-- **Automated Test Quality (`d9fde40` / [CI Run #114](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/actions/runs/46471978568)):** `259` Django backend tests (`249` pass on local SQLite with `10` Postgres-only RLS tests executed in PostgreSQL 16 CI), `163/163` Vitest unit tests across `16` suites, `0` TypeScript compilation errors, and zero cross-surface state leakage (`SURFACE_ISOLATION_OK`).
-
-> **Scope Boundary (Frozen Demo Promise vs. Post-Freeze Work):** Our live demo scope remains frozen at Week 11 ([`mvp-freeze-record.md`](docs/week-11/mvp-freeze-record.md)) and is tracked explicitly in [**`docs/week-13/final-handoff.md`**](docs/week-13/final-handoff.md). Post-freeze UI/template polish and security hardening (`PR #68`, `PR #82`, `#69`–`#86` -> `d9fde40`) stay cleanly separated from the frozen core demo path.
-
----
-
-## 🛠️ Tech Stack & Verified Versions
-
-| Layer | Technology | Tested Version / Details |
+| Surface | URL | Purpose |
 |---|---|---|
-| **Frontend** | [Next.js](https://nextjs.org/) (App Router), React, TypeScript, Tailwind CSS `v4` | **Next.js `16.3.5`** · **React `19.2.8`** · Deployed on Vercel (`https://shopcraft.me`) |
-| **Backend** | [Django](https://www.djangoproject.com/) + Django REST Framework | **Python `3.13`** (`3.13.1` local / `3.13` CI) · **Django `6.1.1`** · **DRF `3.18.1`** |
-| **Database** | [PostgreSQL 16](https://www.postgresql.org/) (`postgres:16-alpine` CI / Neon Prod) + **SQLite default locally** | Enforced PostgreSQL `FORCE ROW LEVEL SECURITY` on 11 tables (CI & prod); local dev defaults to SQLite with zero external DB setup |
-| **Payment Gateway** | [Khalti Sandbox ePayment v2](https://docs.khalti.com/) | Server-side initiate & lookup verification (official test mode only; zero real fiat currency) |
-| **Surface Isolation** | Node.js Custom Guard (`scripts/check-surfaces.mjs`) | **Node.js `22+`** (`v22` CI / `v24.22.1` local) · **`npm 11+`** |
+| **Platform Home & Sandbox** | [`https://shopcraft.me`](https://shopcraft.me) | Storefront look selector, interactive preview, and store onboarding |
+| **Flagship Store #1 (BrewMellow)** | [`https://shopcraft.me/s/brewmellow`](https://shopcraft.me/s/brewmellow) | Himalayan single-origin coffee storefront and checkout demo |
+| **Isolation Store #2 (Pahadi Honey)** | [`https://shopcraft.me/s/pahadi-honey`](https://shopcraft.me/s/pahadi-honey) | Second tenant used to verify zero cart bleed and `HTTP 404` isolation |
+| **Merchant Operations Console** | [`https://shopcraft.me/merchant/brewmellow/orders`](https://shopcraft.me/merchant/brewmellow/orders) | Fulfillment queue, order state machine, catalog, and settings |
+| **API Health Probe** | `GET /api/health/` | Zero-DB-query probe returning `{"status": "ok", "service": "shopcraft-api"}` |
+
+<table>
+  <tr>
+    <td width="40%" valign="top">
+      <strong>Platform &amp; Interactive Builder</strong><br />
+      <img src="docs/week-14/pitch-assets/slide-03-homepage-1280x800.png" alt="ShopCraft platform landing page and store builder preview" />
+    </td>
+    <td width="40%" valign="top">
+      <strong>Merchant Operations Console</strong><br />
+      <img src="docs/week-14/pitch-assets/slide-06-merchant-console-1280x800.png" alt="ShopCraft merchant operations console" />
+    </td>
+    <td width="20%" valign="top">
+      <strong>Mobile Checkout</strong><br />
+      <img src="docs/week-14/pitch-assets/slide-05-mobile-checkout-390x844.png" alt="Mobile 7-province Nepal checkout on 390x844 viewport" />
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 💻 Local Development Setup (Clean Clone With Visible Checks)
+## What Works Now
 
-> **Full Step-by-Step Handoff Guide:** [`docs/week-13/setup-guide.md`](docs/week-13/setup-guide.md) · **Architecture Sketch:** [`docs/week-13/architecture-sketch.md`](docs/week-13/architecture-sketch.md)
+- **Multi-Tenant Security & Data Isolation:**
+  - **11-Table PostgreSQL `FORCE ROW LEVEL SECURITY`:** Enforced under a restricted `NOSUPERUSER NOBYPASSRLS` database role (`shopcraft_app`) paired with Django `TenantDatabaseContext` and `StoreScopedManager`. Cross-tenant probes fail with `HTTP 404`.
+  - **Access Control & Hardening:** `OWNER` vs. `STAFF` RBAC with sole-owner protection, tamper-evident `MerchantAuditLog`, unguessable UUID order tracking tokens, Fernet AES-256 encrypted per-store Khalti keys, DRF `NUM_PROXIES` IP handling, and database-backed rate limiting (`ActionRateLimit`).
+- **Storefront Surface (`/s/[storeSlug]`):**
+  - Four switchable storefront theme presets (`editorial-warm`, `pahadi-sage`, `ktm-bold`, `midnight-obsidian`) driven by `--sf-*` CSS tokens and guarded by `scripts/check-surfaces.mjs` (`SURFACE_ISOLATION_OK`).
+  - Store-namespaced cart persistence (`sc:{storeSlug}:cart`), product/variant selection, promo code redemption, and a store-scoped customer portal (passwordless 6-digit Email OTP + Google OAuth, saved delivery addresses, order history & timeline).
+  - Single-screen Nepal 7-Province checkout enforcing `^(98|97)\d{8}$` mobile validation prior to submission.
+- **Dual-Rail Checkout (Khalti Sandbox v2 + COD):**
+  - **Khalti ePayment v2:** Server-authoritative NPR paisa pricing, `epayment/initiate/`, and idempotent `epayment/lookup/` `pidx` verification — including clean recovery when a user cancels on Khalti (`HTTP 400 User canceled`) with promo count and inventory lock release.
+  - **Cash on Delivery (COD):** Zero-external-dependency offline checkout (`CONFIRMED` / `COD_PENDING`).
+- **Merchant Console (`/merchant/[storeSlug]`):**
+  - Neutral Polaris-style workspace covering Overview KPIs, Orders queue + validated status transitions (`PAID` / `CONFIRMED` → `PROCESSING` → `SHIPPED` → `DELIVERED`) with 5-second undo toast and printable thermal/A4 courier packing slips, Products & Variant matrix, Inventory tracking, Discounts engine, Nepal 7-province Analytics & payment rail mix, Customers directory, Theme customizer (Cloudinary signed uploads with local dev fallback), Staff RBAC, and Audit Log.
 
-**Required Prerequisites:** **Git**, **Python `3.13`**, and **Node.js `22+` (`npm 11+`)**. Zero external secrets or local PostgreSQL installation are needed once you copy the zero-secret local `.env.example` files below (`DJANGO_DEBUG=True` defaults to SQLite and Cash on Delivery works completely offline).
+> **Scope Boundary (Frozen Demo vs. Post-Freeze Hardening):** Our capstone demo promise remains frozen at the Week 11 Freeze Gate ([`mvp-freeze-record.md`](docs/week-11/mvp-freeze-record.md) / [`final-handoff.md`](docs/week-13/final-handoff.md)). Post-freeze UI/theme polish and security hardening (`PR #68`, `PR #82`, `#69`–`#86` → `0a9fc9c`) stay documented separately from the frozen 5-step demo path.
+
+---
+
+## System Architecture & Repository Structure
+
+ShopCraft runs a Next.js App Router frontend communicating via same-origin `/api/*` rewrites with a Django REST backend backed by PostgreSQL 16 (Neon in production, SQLite locally by default).
+
+```mermaid
+flowchart TD
+    U["Shopper / Merchant Browser"] --> FE["Next.js 16 App Router (frontend/src/app)"]
+    subgraph Surfaces ["Three Isolated UI Surfaces (enforced by check-surfaces.mjs)"]
+        P["Platform Landing & Onboarding (/, /login, /signup, /merchant/new)"]
+        S["Tenant Storefronts (/s/[storeSlug], checkout, khalti-return, account)"]
+        M["Merchant Console (/merchant/[storeSlug], orders, products, analytics, settings)"]
+    end
+    FE --> Surfaces
+    Surfaces -->|"Same-origin /api/* REST + Session Cookie / CSRF"| API["Django 6.1.1 + DRF API (backend/)"]
+    API -->|"TenantDatabaseContext & StoreScopedManager"| DB["PostgreSQL 16 (FORCE RLS on 11 tables) / Local SQLite"]
+    API -->|"epayment/initiate + epayment/lookup"| KH["Khalti Sandbox ePayment v2"]
+    API -->|"6-digit OTP email"| EM["Resend HTTP API / SMTP"]
+    API -->|"Signed image uploads"| CL["Cloudinary (or local dev media)"]
+```
+
+- **Architecture Sketch:** [`docs/week-13/architecture-sketch.md`](docs/week-13/architecture-sketch.md)
+- **Design Document:** [`DESIGN.md`](DESIGN.md)
+- **Canonical Codebase Area Map:** [`docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map`](docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map)
+
+```text
+team_2_capstone_design/
+├── backend/
+│   ├── accounts/          # Passwordless Email OTP, Google OAuth, DeliveryAddress
+│   ├── catalog/           # Store-scoped Product, Variant, Discount models
+│   ├── core/              # Settings, URLs (/api/health/), email transport, TenantDatabaseContext
+│   ├── orders/            # Order, OrderItem, OrderEvent state machine
+│   ├── stores/            # Store APIs, Khalti v2 integration, analytics/discounts, seed commands, tests
+│   └── .env.example       # Zero-secret local SQLite dev defaults
+├── frontend/
+│   ├── scripts/           # check-surfaces.mjs (CSS & surface token isolation guard)
+│   ├── src/app/
+│   │   ├── (platform)/    # Platform marketing home, auth, /merchant/new onboarding
+│   │   ├── s/[storeSlug]/ # Public storefronts, PDP, checkout, khalti-return, customer account
+│   │   └── merchant/      # Merchant console (overview, orders, products, inventory, analytics, settings)
+│   ├── src/components/    # platform/, storefront/, merchant/, account/, auth/, ui/
+│   └── .env.example       # Zero-secret local API origin defaults
+├── docs/                  # Weeks 01–16 capstone reports, evidence logs, receipts & demo scripts
+├── DESIGN.md              # Architecture & multi-tenant schema specification
+└── PRODUCTION_SETUP.md    # Vercel + Heroku + Neon PostgreSQL deployment runbook
+```
+
+---
+
+## Tech Stack & Verified Versions
+
+| Layer | Technology | Verified Version / Details |
+|---|---|---|
+| **Frontend** | Next.js (App Router), React, TypeScript, Tailwind CSS | **Next.js `16.3.5`** · **React `19.2.8`** · **TypeScript `5`** · **Tailwind CSS `v4`** · **Vitest `3.2.7`** |
+| **Backend** | Django + Django REST Framework | **Python `3.13`** (`3.13.1` local / `3.13` CI) · **Django `6.1.1`** · **DRF `3.18.1`** · `cryptography 50.0.2` · `Pillow 12.3.0` |
+| **Database** | PostgreSQL 16 (CI / Neon Prod) + SQLite (Local Dev) | **PostgreSQL `16`** (`postgres:16-alpine` CI) with `FORCE ROW LEVEL SECURITY` on 11 tables; zero-setup SQLite when `DJANGO_DEBUG=True` |
+| **Payments** | Khalti ePayment v2 + Cash on Delivery | Official Sandbox (`test-pay.khalti.com`) server-side `pidx` lookup + offline COD fallback |
+| **Surface Guard** | Custom Node.js static check | [`frontend/scripts/check-surfaces.mjs`](frontend/scripts/check-surfaces.mjs) (**Node.js `22+`**, **`npm 11+`**) |
+| **Hosting & CI** | Vercel, Heroku, Neon, GitHub Actions | Vercel (`shopcraft.me`), Heroku (`api`), Neon Serverless Postgres, GitHub Actions |
+
+---
+
+## Quick Start — Local Development (Clean Clone, Zero Secrets)
+
+**Prerequisites:** **Git**, **Python `3.13`**, and **Node.js `22+` (`npm 11+`)**. No PostgreSQL installation or third-party API keys are required locally—`DJANGO_DEBUG=True` defaults to SQLite, `KHALTI_MOCK_MODE=True` enables local Khalti simulation, and Cash on Delivery works completely offline.
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design.git
 cd team_2_capstone_design
 git checkout main
 ```
 
-### 2. Backend Setup & Seed Sample Stores (`Django 6.1.1`)
+### 2. Backend Setup & Seed Sample Stores
+
 ```bash
 cd backend
 python -m venv venv
-.\venv\Scripts\activate   # Windows PowerShell
-# source venv/bin/activate # macOS / Linux
-
-# Required on fresh clone (sets DJANGO_DEBUG=True for local SQLite; zero secrets needed):
-Copy-Item .env.example .env   # Windows PowerShell
-# cp .env.example .env        # macOS / Linux
-
-pip install -r requirements.txt
-python manage.py check     # Expected: "System check identified no issues (0 silenced)."
-python manage.py migrate   # Expected: migrations print OK ("skipping Postgres RLS" info on SQLite is normal)
-python manage.py seed_brewmellow  # Expected: "BrewMellow Store #1 seeded successfully."
-
-python manage.py runserver
-# Expected: server runs at http://127.0.0.1:8000/
-# Visible health check: open http://127.0.0.1:8000/api/health/ -> {"status": "ok"} (HTTP 200)
 ```
 
-### 3. Frontend Setup (`Next.js 16.3.5`)
+Activate the virtual environment and copy the zero-secret `.env.example` (required because `backend/core/settings.py` fails closed to `DEBUG=False` when `.env` is absent):
+
+**Windows (PowerShell):**
+```powershell
+.\venv\Scripts\activate
+Copy-Item .env.example .env
+```
+
+**macOS / Linux:**
 ```bash
-cd ../frontend
+source venv/bin/activate
+cp .env.example .env
+```
 
-# Required on fresh clone so SSR & browser reach http://127.0.0.1:8000:
-Copy-Item .env.example .env.local   # Windows PowerShell
-# cp .env.example .env.local        # macOS / Linux
+Install dependencies, initialize SQLite, seed BrewMellow & sample stores, and start Django:
 
+```bash
+pip install -r requirements.txt
+python manage.py check            # Expected: System check identified no issues (0 silenced).
+python manage.py migrate          # Expected: OK ("skipping Postgres RLS" info on SQLite is normal)
+python manage.py seed_brewmellow  # Expected: BrewMellow Store #1 seeded successfully.
+python manage.py runserver        # Expected: http://127.0.0.1:8000/
+```
+
+Verify the health endpoint in another terminal or browser: `http://127.0.0.1:8000/api/health/` → `{"status": "ok", "service": "shopcraft-api"}` (`HTTP 200`).
+
+### 3. Frontend Setup
+
+Open a second terminal at the repository root:
+
+```bash
+cd frontend
+```
+
+Copy the zero-secret frontend `.env.example` so Next.js SSR and browser helpers reach Django:
+
+**Windows (PowerShell):**
+```powershell
+Copy-Item .env.example .env.local
+```
+
+**macOS / Linux:**
+```bash
+cp .env.example .env.local
+```
+
+Install packages and start the Next.js dev server:
+
+```bash
 npm install
 npm run dev
 # Expected: Ready on http://localhost:3000 -> open http://localhost:3000/s/brewmellow
 ```
 
+> **Full Step-by-Step Guide & Verified Clean-Clone Log:** [`docs/week-13/setup-guide.md`](docs/week-13/setup-guide.md) · [`w13-clean-clone-trial.txt`](docs/week-13/evidence/w13-clean-clone-trial.txt)
+
 ---
 
-## 🚢 Production Deployment & Email Transport Configuration
+## Environment Configuration & Production Deployment
 
-For the complete production runbook (**Vercel** `shop.<domain>` + **Heroku Basic** `api.<domain>` + **Neon Postgres** `FORCE ROW LEVEL SECURITY`, DNS records, iPhone Safari smoke tests, and rollback procedures), see [**PRODUCTION_SETUP.md**](PRODUCTION_SETUP.md).
+For full production topology (**Vercel** + **Heroku** + **Neon Postgres `FORCE RLS`**), DNS setup, and rollback procedures, see [**PRODUCTION_SETUP.md**](PRODUCTION_SETUP.md).
+
+### Key Environment Variables
+
+| Variable | Local Default (`.env.example`) | Production / Notes |
+|---|---|---|
+| `DJANGO_DEBUG` | `True` | Must be `False` in production |
+| `DATABASE_URL` | Unset (SQLite) | PostgreSQL 16 connection string with `shopcraft_app` role |
+| `DJANGO_SECRET_KEY` | Auto dev fallback | Required (`>= 32` chars) when `DJANGO_DEBUG=False` |
+| `FIELD_ENCRYPTION_KEY` | Auto dev fallback | Required Fernet base64 key for encrypting per-store Khalti keys |
+| `KHALTI_MOCK_MODE` | `True` | Must be `False` when `DJANGO_DEBUG=False` |
+| `EMAIL_TRANSPORT` | Console / unset | `resend_api` (default) or `smtp` in production |
+| `NEXT_PUBLIC_API_BASE_URL` / `DJANGO_API_ORIGIN` | `http://127.0.0.1:8000` | Production API origin for Next.js SSR & browser requests |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Unset (local disk fallback) | Required in production for signed store/product image uploads |
+| `GOOGLE_CLIENT_ID` | Unset | Optional; enables Google OAuth sign-in |
 
 ### Transactional Email OTP (`EMAIL_TRANSPORT`)
 
-ShopCraft dispatches store-branded 6-digit OTP emails asynchronously after `transaction.on_commit` via either **Resend HTTP API** (`resend_api`, default) or Django's standard **SMTP** backend (`smtp`):
+ShopCraft dispatches 6-digit login OTP emails asynchronously after `transaction.on_commit` using either **Resend HTTP API** (`resend_api`) or Django's **SMTP** backend (`smtp`):
 
-#### Option A: Resend HTTP API (Default)
 ```env
+# Option A: Resend HTTP API (Default)
 EMAIL_TRANSPORT=resend_api
 DEFAULT_FROM_EMAIL=auth@send.<domain>
 RESEND_API_KEY=<your-resend-api-key>
 RESEND_TIMEOUT=4.5
-```
 
-#### Option B: Alternate SMTP Relay (e.g., Brevo SMTP)
-No provider-specific code changes are needed—set `EMAIL_TRANSPORT=smtp` with standard Django SMTP variables:
-```env
+# Option B: Standard SMTP Relay (e.g., Brevo)
 EMAIL_TRANSPORT=smtp
 DEFAULT_FROM_EMAIL=auth@send.<domain>
 EMAIL_HOST=smtp-relay.brevo.com
 EMAIL_PORT=587
 EMAIL_USE_TLS=True
 EMAIL_USE_SSL=False
-EMAIL_HOST_USER=<brevo-smtp-login>
-EMAIL_HOST_PASSWORD=<brevo-smtp-key>
+EMAIL_HOST_USER=<smtp-login>
+EMAIL_HOST_PASSWORD=<smtp-key>
 EMAIL_TIMEOUT=10
 ```
 
-Verify live delivery synchronously at any time with:
+Verify live email delivery synchronously with:
+
 ```bash
 python manage.py send_test_email <recipient-address>
 ```
 
 ---
 
-## 🧪 Verification & Repeatable Smoke Tests
+## Testing & Verification
 
-Any evaluator or teammate can independently verify the core system by executing the following commands:
+All checks below pass cleanly on verified baseline [`0a9fc9c`](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/commit/0a9fc9c) ([CI Run #119](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/actions/runs/46838380141), recorded in [`w14-verification-checks.json`](docs/week-14/evidence/w14-verification-checks.json)):
 
-### Test 1: Full Backend Test Suite (`259` Tests)
+### Automated Test Suites
+
 ```bash
+# 1. Full Django backend suite (259 tests discovered)
 cd backend
+python manage.py check
 python manage.py test accounts catalog orders stores --verbosity 2
-# Output on main (d9fde40): Ran 259 tests in 21.88s — OK (skipped=10 Postgres-only FORCE RLS tests on SQLite; all 259 execute under Postgres 16 in CI Run #114)
+# Local SQLite: Ran 259 tests ... OK (249 passed, 10 Postgres-only FORCE RLS checks skipped)
+# PostgreSQL 16 (CI Run #119): all 259 tests pass under NOSUPERUSER NOBYPASSRLS
+
+# 2. Cross-tenant HTTP 404 isolation suite
+python manage.py test stores.tests.test_isolation --verbosity 2
+
+# 3. Frontend unit tests, TypeScript, CSS surface guard, and production build
+cd ../frontend
+npm test                 # Test Files 16 passed (16) · Tests 163 passed (163)
+npm run typecheck        # 0 TypeScript errors
+npm run check:surfaces   # SURFACE_ISOLATION_OK
+npm run build            # Next.js production webpack build
 ```
 
-### Test 2: Multi-Tenant Data Isolation Test (HTTP 404 Security Guards)
+### Health Probe & End-to-End Walkthrough
+
 ```bash
-cd backend
-python manage.py test stores.tests.test_isolation
-# Proves Store Owner A probing Store B endpoints receives HTTP 404 on all routes.
+curl http://127.0.0.1:8000/api/health/
+# Response: {"status": "ok", "service": "shopcraft-api"}
 ```
 
-### Test 3: Frontend Unit Tests, TypeScript & Surface Isolation Audit
-```bash
-cd frontend
-npm test
-npm run typecheck
-npm run check:surfaces
-# Output on main (d9fde40): Test Files 16 passed (16) · Tests 163 passed (163), 0 type errors, SURFACE_ISOLATION_OK
-```
-
-### Test 4: System Health Probe
-```bash
-curl http://localhost:8000/api/health/
-# Response: {"status": "ok"} (lightweight zero-DB-query probe)
-```
-
-### Test 5: End-to-End User Checkout Journey
-1. Open `http://localhost:3000/s/brewmellow` (or the [Live Production App](https://shopcraft.me/s/brewmellow)).
-2. Add *Gulmi Bourbon 250g Whole Bean* to the cart.
-3. Proceed to Checkout, enter a Nepali delivery address (Bagmati Province, Kathmandu, Phone: `9841234567`).
-4. Select **Khalti Digital Wallet** and submit.
-5. In the Khalti Sandbox portal, use test phone `9800000000` and OTP `987654`.
-6. Confirm payment; verify instant redirection to the order confirmation invoice with status `PAID`.
-7. Open `/merchant/brewmellow/orders` to view the new order in the roaster's fulfillment queue.
+1. Open `http://localhost:3000/s/brewmellow` (or [`https://shopcraft.me/s/brewmellow`](https://shopcraft.me/s/brewmellow)).
+2. Add **Gulmi Reserve** (`150g` for `Rs. 450`, or `250g` for `Rs. 650`) to the bag and reload to confirm cart persistence.
+3. Proceed to Checkout, test invalid phone rejection (`98412345`), then enter a valid Nepali delivery address (e.g., Bagmati Province, Kathmandu, phone `9841234567`).
+4. Complete either **Cash on Delivery (COD)** (instant offline `CONFIRMED`) or **Khalti Sandbox** (`9800000000` / OTP `987654` → `PAID`).
+5. Inspect `/merchant/brewmellow/orders` to transition the order status, test the 5-second undo toast, and verify `/s/pahadi-honey` retains an isolated `0`-item bag.
 
 ---
 
-## 📂 Project Documentation & Deliverables
+## Known Limitations, Honest Boundaries & Post-Beta Roadmap
 
-All deliverables and evidence packages are maintained in the repository:
+- **Current Beta & Payment Mode:** ShopCraft is free (`Rs. 0 / month`) during beta. Khalti runs strictly in official **Sandbox v2** test mode (**no real NPR fiat currency moves**). Any Starter/Growth/Pro tiers referenced in pitch slides are proposed post-beta pricing only.
+- **Local SQLite vs. PostgreSQL Parity:** Local dev defaults to SQLite so new contributors need zero Postgres setup, which skips the `10` engine-level `FORCE RLS` tests. Full 259-test PostgreSQL 16 verification runs automatically in GitHub Actions CI.
+- **Open Minor Items (`0` Blockers, `0` Major Bugs — [`bug-status.md`](docs/week-15/bug-status.md)):**
+  - Physical iPhone Safari on-screen keyboard ergonomics remain an unverified hardware check ([Issue `#52`](https://github.com/CapstoneDesign-Fall2026-UlsanCollege/team_2_capstone_design/issues/52); emulated `390x844` mobile passes).
+  - Minor sticky-bar `scroll-margin` adjustment on `#checkout-province` (`w14-04`); keyboard tab focus works across all 12 checkout controls.
+- **Deferred for Market Launch (Post-Capstone):** Transactional order/staff-invite emails (currently OTP emails only), SMS/WhatsApp order updates, custom `.com.np` domain routing middleware + SSL (UI placeholder in Settings), eSewa / standalone Fonepay gateways, merchant refund initiation API, live courier shipping label APIs, and multi-image product galleries.
+- **Permanently Cut from Capstone MVP (`PR #45`):** Shopper recurring subscriptions, live courier GPS tracking, multi-currency FX, and AI recommender quizzes.
 
-| Week / Milestone | Document | Summary |
+---
+
+## Documentation & Capstone Deliverables
+
+### Key Handoff & Final Gate Documents
+
+| Milestone | Document | Summary |
 |---|---|---|
-| **Week 16 (Final)** | [**Week 16 Weekly Report (Final Demo & Handoff)**](docs/week-16/weekly-report.md) | Final presentation evidence links, 3-speaker side-by-side sync, honest boundaries & handoff bridge |
-| **Week 16 (Final)** | [**Week 16 Contribution Receipt Audit**](docs/week-16/contribution-receipt-audit.md) | Honest Weeks 9–16 receipt completeness & remaining pre-class sign-offs across all 4 members |
-| **Week 16 (Final)** | [**Individual Evidence Receipts (Week 16)**](docs/week-16/receipts/) | Individual Week 16 receipts (`receipt-aditya.md`, `receipt-rohit.md`, `receipt-kushan.md`, `receipt-aanchal.md`) |
-| **Week 15** | [**Final Readiness Report**](docs/week-15/final-readiness-report.md) | Week 15 readiness status, roles/fallback, remaining pre-Week-16 actions & links |
-| **Week 15** | [**Final Readiness Checklist**](docs/week-15/final-readiness-checklist.md) | Demo, project & contribution readiness gate + last hardening tasks |
-| **Week 15** | [**Bug & Blocker Status**](docs/week-15/bug-status.md) | Blocker (`0`) & Major (`0`) bug register on frozen path + bounded `#52` / `w14-04` |
-| **Week 15** | [**Week 15 Contribution Audit**](docs/week-15/contribution-receipt-audit.md) | Updated 4-student readiness & receipt matrix + Week 16 stage roles |
-| **Week 15** | [**Sprint 4 Quality Quick Checks**](docs/week-15/sprint-quality-quick-checks.md) | Sprint 4 Final Readiness checks carried forward from Sprints 0–3 |
-| **Week 14** | [**Final Demo Script & 3-Tier Fallback**](docs/week-14/final-demo-script.md) | Locked 12-min cue script synced to finalized 13-slide deck (`pitch-assets/`), `72.9s` rehearsal & fallback |
-| **Week 14** | [**Weekly Report (Demo Lock)**](docs/week-14/weekly-report.md) | Week 14 rehearsal report, exact-login entries, & roadmap fallback link |
-| **Week 14** | [**Contribution Receipt Audit**](docs/week-14/contribution-receipt-audit.md) | 4-student slice & stewardship audit across Weeks 9–14 with explicit pending notes |
-| **Week 14** | [**Sprint 3 Quality Checks & Hardening**](docs/week-14/sprint-quality-quick-checks.md) | Sprint 3 quick checks, [`final-readiness-checklist.md`](docs/week-14/final-readiness-checklist.md), & [`w14-verification-checks.json`](docs/week-14/evidence/w14-verification-checks.json) |
-| **Week 14** | [**Single-Person Dependency & AI Audit**](docs/week-14/ai-use-and-code-ownership-audit.md) | Identifies OTP/console stage dependencies + backup non-steward recovery paths |
-| **Week 13** | [**Weekly Report**](docs/week-13/weekly-report.md) | Shared Week 13 Handoff report, individual login entries, & frozen-vs-post-freeze separation |
-| **Week 13 (Current)** | [**Setup Guide**](docs/week-13/setup-guide.md) | Clean-clone prerequisites (`Python 3.13`, `Node 22+`), SQLite setup, visible checks & backup paths |
-| **Week 13 (Current)** | [**Architecture Sketch**](docs/week-13/architecture-sketch.md) | System boundaries, cross-area interfaces, single [Area Map](docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map) link & risks |
-| **Week 13 (Current)** | [**Final Handoff & Feature List**](docs/week-13/final-handoff.md) | Confirmed Ready / Post-Freeze Support / Cut feature list + successor checklist |
-| **Week 13 (Current)** | [**Peer Test Notes & Trial**](docs/week-13/peer-test-notes.md) | Baseline `d9fde40` checks + non-author / newcomer handoff trial tracker |
-| **Week 13 (Current)** | [**Week 13 Work Checklist & AI Audit**](docs/week-13/work-checklist.md) | 6-section handoff checklist · [`ai-use-and-code-ownership-audit.md`](docs/week-13/ai-use-and-code-ownership-audit.md) · [`w13-verification-checks.json`](docs/week-13/evidence/w13-verification-checks.json) |
-| **Week 13 (Stretch)** | [**Production Deployment Notes**](PRODUCTION_SETUP.md) | Vercel + Heroku + Neon Postgres `FORCE RLS` topology, env names, and rollback guide |
-| **Week 12** | [**Weekly Report**](docs/week-12/weekly-report.md) | Shared Week 12 report with all 4 exact-login student entries, `#67`/`#51`/`#52` links & live Khalti fix |
-| **Week 12 (Current)** | [**QA Checklist**](docs/week-12/qa-checklist.md) | Carried `#51` -> `#67` checks, live regression table, & `200`-test CI Run `#89`/`#91` results |
-| **Week 12 (Current)** | [**Work Checklist**](docs/week-12/work-checklist.md) | Complete 6-section Week 12 QA loop verification & peer attribution status |
-| **Week 12 (Current)** | [**Bug Report (`#51` / `#67`)**](docs/week-12/bug-report.md) | Live `brewmellow` Khalti config fix, `f2b4096` HTTP `400` cancel crash fix, & `#60`–`#65` triage |
-| **Week 12 (Current)** | [**Issue Priority Guide**](docs/week-12/issue-priority-guide.md) | Separate Severity vs `P0–P3` work priority & Nov 22–25 reassessment |
-| **Week 12 (Current)** | [**Peer Test Notes**](docs/week-12/peer-test-notes.md) | Live browser proof, local vs CI boundaries, & teammate issue confirmations |
-| **Week 12 (Current)** | [**Evidence Index & Receipts**](docs/week-12/evidence-index.md) | Index of [`w12-verification-checks.json`](docs/week-12/evidence/w12-verification-checks.json), logs & `w12-01`–`w12-11` screenshots |
-| **Week 12 (Current)** | [**AI Use & Ownership Audit**](docs/week-12/ai-use-and-code-ownership-audit.md) | Week 12 AI disclosures & Area 1–4 ownership boundary updates |
-| **Week 11** | [**MVP Verification Checklist**](docs/week-11/mvp-verification-checklist.md) | Official Week 11 Freeze Gate: 14 Expected/Actual checks, scope freeze, and negative boundaries |
-| **Week 11** | [**Weekly Report**](docs/week-11/weekly-report.md) | Shared report with all 4 student rows, real GitHub Issues (`#49`–`#53`), and peer checks |
-| **Week 11** | [**Tested-By Note**](docs/week-11/tested-by-note.md) | Cross-area non-author reproduction logs & what automated checks do NOT establish |
-| **Week 11** | [**Issue Priority Guide**](docs/week-11/issue-priority-guide.md) | P0–P3 work priority register strictly separated from bug severity |
-| **Week 11** | [**Sprint Quality Quick Checks**](docs/week-11/sprint-quality-quick-checks.md) | Completed Sprint 0, Sprint 1, and Sprint 2 exit checks |
-| **Week 11** | [**Verification Logs (`07f1aeb`)**](docs/week-11/evidence/) | Saved backend (`154` tests) & frontend (`63/63` Vitest, `0` TS errors, `SURFACE_ISOLATION_OK`) outputs |
-| **Week 11** | [**Individual Receipts**](docs/week-11/receipts/) | Week 11 evidence receipts for all 4 enrolled students |
-| **Week 10** | [**Code Ownership & AI Audit**](docs/week-10/ai-use-and-code-ownership-audit.md) | Official 4-area codebase map, AI-use notes, and non-author peer verification |
-| **Week 10** | [**Weekly Report**](docs/week-10/weekly-report.md) | Shared report with individual rows for all 4 students and peer check matrix |
-| **Week 10** | [**Work Checklist**](docs/week-10/work-checklist.md) | Official Week 10 checklist mapping codebase areas, slices, and checks |
-| **Week 10** | [**Delivery Slices**](docs/week-10/slices/) | 4 individual roadmap slices with transparent AI use disclosures |
-| **Week 10** | [**Individual Receipts**](docs/week-10/receipts/) | Official individual evidence receipts for all 4 enrolled students |
-| **Week 10** | [**Aditya Backend Handoff**](docs/week-10/evidence/aditya-backend-rls-handoff.md) | Core multi-tenant backend, RLS policies, and Khalti Sandbox gateway |
-| **Week 10** | [**Kushan QA Handoff**](docs/week-10/evidence/kushan-independent-qa-handoff.md) | Non-author independent checkout testing & gateway cancellation recovery |
-| **Week 10** | [**Aanchal UI Handoff**](docs/week-10/evidence/aanchal-storefront-a11y-handoff.md) | Localized Nepali mobile checkout, touch ergonomics, and WCAG AA contrast |
-| **Week 10** | [**Rohit Resilience Handoff**](docs/week-10/evidence/rohit-resilience-health-handoff.md) | Order state machine, 5s undo toast, and /api/health/ uptime probe |
-| **Week 9** | [**Weekly Report**](docs/week-09/weekly-report.md) | Shared report with ShopCraft pivot, Look Back quadrants, and individual student rows |
-| **Week 9** | [**MVP Contract**](docs/week-09/mvp-contract.md) | Official scope cut contract, finish list, cut list, and Week 11 freeze gates |
-| **Week 9** | [**Final Demo Roadmap**](docs/week-09/final-demo-roadmap.md) | Core journey, tenant hierarchy, and boundaries |
-| **Week 9** | [**Core Evidence Matrix**](docs/week-09/core-demo-evidence-matrix.md) | Granular PASS / FAIL / NOT TESTED matrix |
-| **Week 9** | [**Sprint Quality Checks**](docs/week-09/sprint-quality-quick-checks.md) | 51 passing tests, clean typecheck, and surface checks |
-| **Week 9** | [**Aditya Kumar Gupta Receipt**](docs/week-09/receipts/receipt-aditya.md) | Full-stack, Khalti Sandbox v2, and tenant models |
-| **Week 9** | [**Kushan Sunuwar Receipt**](docs/week-09/receipts/receipt-kushan.md) | Independent non-author sandbox testing & edge cases |
-| **Week 9** | [**Aanchal Chand Thakuri Receipt**](docs/week-09/receipts/receipt-aanchal.md) | Mobile viewports (360px/390px) & WCAG AA accessibility |
-| **Week 9** | [**Rohit Chhantyal Receipt**](docs/week-09/receipts/receipt-rohit.md) | Identity confirmation, backend health probe, and resilience |
-| **Sprint Planning** | [**Sprint 2 Roadmap**](.planning/ROADMAP.md) | Updated GSD milestone roadmap with accurate dates |
-| **Architecture** | [**Design Document**](DESIGN.md) | Architectural specification and multi-tenant schema |
+| **Week 16 (Final)** | [**Week 16 Weekly Report**](docs/week-16/weekly-report.md) | Final demo & presentation evidence, speaker roles, honest boundaries, and handoff bridge |
+| **Week 16 (Final)** | [**Contribution Audit & Receipts**](docs/week-16/contribution-receipt-audit.md) | Team contribution audit and individual receipts in [`docs/week-16/receipts/`](docs/week-16/receipts/) |
+| **Week 15** | [**Final Readiness Report & Bug Status**](docs/week-15/final-readiness-report.md) | Readiness gate, [`final-readiness-checklist.md`](docs/week-15/final-readiness-checklist.md), and [`bug-status.md`](docs/week-15/bug-status.md) (`0` Blockers / `0` Major) |
+| **Week 14** | [**Final Demo Script & Fallback Plan**](docs/week-14/final-demo-script.md) | 12-minute synced cue script, 3-tier fallback ladder, [`slides.html`](docs/week-14/slides.html), and [`pitch-assets/`](docs/week-14/pitch-assets/) |
+| **Week 13** | [**Setup Guide & Clean-Clone Proof**](docs/week-13/setup-guide.md) | Clean-clone steps, visible checks, and [`w13-clean-clone-trial.txt`](docs/week-13/evidence/w13-clean-clone-trial.txt) |
+| **Week 13** | [**Architecture Sketch & Final Handoff**](docs/week-13/architecture-sketch.md) | System boundaries and [`final-handoff.md`](docs/week-13/final-handoff.md) (frozen vs. post-freeze separation) |
+| **Week 10** | [**Canonical Codebase Area Map & AI Audit**](docs/week-10/ai-use-and-code-ownership-audit.md#2-codebase-area-map) | Areas 1–4 stewards, backup partners, repeatable checks, and AI-use disclosures |
+| **Ops & Design** | [**Production Setup**](PRODUCTION_SETUP.md) · [**Design Doc**](DESIGN.md) | Vercel + Heroku + Neon RLS runbook and architectural schema |
 
----
+<details>
+<summary>View full Week 9–16 deliverables &amp; evidence archive</summary>
 
-## 👥 Engineering Team & Roles
-
-| Student Name | GitHub Login | Core Responsibility |
+| Week | Document | Summary |
 |---|---|---|
-| **Aditya Kumar Gupta** | [`@notyouradhee`](https://github.com/notyouradhee) | Project Lead, Full-Stack Architecture, Khalti Sandbox ePayment v2, Merchant Queue |
-| **Kushan Sunuwar** | [`@Kushan2191`](https://github.com/Kushan2191) | QA Lead, Independent Non-Author Sandbox Testing, Clean Clone Runbook |
-| **Aanchal Chand Thakuri** | [`@jaasly07`](https://github.com/jaasly07) | Storefront UI/UX, Mobile Viewport Ergonomics (360px/390px), WCAG AA Contrast |
-| **Rohit Chhantyal** | [`@Rohit-coder201`](https://github.com/Rohit-coder201) | DevOps, Backend Health Probe (`/api/health/`), Order Lifecycle State Machine |
+| **Week 16** | [`docs/week-16/weekly-report.md`](docs/week-16/weekly-report.md) | Final Weekly Report |
+| **Week 16** | [`docs/week-16/contribution-receipt-audit.md`](docs/week-16/contribution-receipt-audit.md) | Weeks 9–16 contribution receipt audit |
+| **Week 16** | [`docs/week-16/receipts/`](docs/week-16/receipts/) | Individual Week 16 receipts (`receipt-aditya.md`, `receipt-kushan.md`, `receipt-rohit.md`, `receipt-aanchal.md`) |
+| **Week 15** | [`docs/week-15/final-readiness-report.md`](docs/week-15/final-readiness-report.md) | Final Readiness Report |
+| **Week 15** | [`docs/week-15/final-readiness-checklist.md`](docs/week-15/final-readiness-checklist.md) | Demo, project, and contribution readiness gate |
+| **Week 15** | [`docs/week-15/bug-status.md`](docs/week-15/bug-status.md) | Blocker & Major bug register |
+| **Week 15** | [`docs/week-15/contribution-receipt-audit.md`](docs/week-15/contribution-receipt-audit.md) | Week 15 contribution audit |
+| **Week 15** | [`docs/week-15/sprint-quality-quick-checks.md`](docs/week-15/sprint-quality-quick-checks.md) | Sprint 4 quality quick checks |
+| **Week 14** | [`docs/week-14/final-demo-script.md`](docs/week-14/final-demo-script.md) | Locked 12-minute demo script & 3-tier fallback |
+| **Week 14** | [`docs/week-14/weekly-report.md`](docs/week-14/weekly-report.md) | Rehearsal report & exact-login entries |
+| **Week 14** | [`docs/week-14/contribution-receipt-audit.md`](docs/week-14/contribution-receipt-audit.md) | Week 14 slice & stewardship audit |
+| **Week 14** | [`docs/week-14/sprint-quality-quick-checks.md`](docs/week-14/sprint-quality-quick-checks.md) | Sprint 3 quick checks, [`final-readiness-checklist.md`](docs/week-14/final-readiness-checklist.md), [`w14-verification-checks.json`](docs/week-14/evidence/w14-verification-checks.json) |
+| **Week 14** | [`docs/week-14/ai-use-and-code-ownership-audit.md`](docs/week-14/ai-use-and-code-ownership-audit.md) | Stage dependency & AI audit |
+| **Week 13** | [`docs/week-13/weekly-report.md`](docs/week-13/weekly-report.md) | Week 13 Handoff report |
+| **Week 13** | [`docs/week-13/peer-test-notes.md`](docs/week-13/peer-test-notes.md) | Clean-clone trial & reader notes |
+| **Week 13** | [`docs/week-13/work-checklist.md`](docs/week-13/work-checklist.md) | Week 13 checklist · [`ai-use-and-code-ownership-audit.md`](docs/week-13/ai-use-and-code-ownership-audit.md) · [`w13-verification-checks.json`](docs/week-13/evidence/w13-verification-checks.json) |
+| **Week 12** | [`docs/week-12/weekly-report.md`](docs/week-12/weekly-report.md) | Week 12 QA report & live Khalti fix |
+| **Week 12** | [`docs/week-12/qa-checklist.md`](docs/week-12/qa-checklist.md) | QA checklist & CI verification |
+| **Week 12** | [`docs/week-12/work-checklist.md`](docs/week-12/work-checklist.md) | Week 12 QA loop verification |
+| **Week 12** | [`docs/week-12/bug-report.md`](docs/week-12/bug-report.md) | Live `brewmellow` Khalti config & `f2b4096` cancel fix |
+| **Week 12** | [`docs/week-12/issue-priority-guide.md`](docs/week-12/issue-priority-guide.md) | Severity vs. `P0–P3` priority guide |
+| **Week 12** | [`docs/week-12/peer-test-notes.md`](docs/week-12/peer-test-notes.md) | Live browser proof & peer confirmations |
+| **Week 12** | [`docs/week-12/evidence-index.md`](docs/week-12/evidence-index.md) | [`w12-verification-checks.json`](docs/week-12/evidence/w12-verification-checks.json) & screenshots `w12-01`–`w12-11` |
+| **Week 12** | [`docs/week-12/ai-use-and-code-ownership-audit.md`](docs/week-12/ai-use-and-code-ownership-audit.md) | Week 12 AI disclosures |
+| **Week 11** | [`docs/week-11/mvp-freeze-record.md`](docs/week-11/mvp-freeze-record.md) | Official Week 11 Freeze Gate record |
+| **Week 11** | [`docs/week-11/mvp-verification-checklist.md`](docs/week-11/mvp-verification-checklist.md) | 14 Expected/Actual verification checks |
+| **Week 11** | [`docs/week-11/weekly-report.md`](docs/week-11/weekly-report.md) | Week 11 report & Issues `#49`–`#53` |
+| **Week 11** | [`docs/week-11/tested-by-note.md`](docs/week-11/tested-by-note.md) | Cross-area non-author checks |
+| **Week 11** | [`docs/week-11/issue-priority-guide.md`](docs/week-11/issue-priority-guide.md) | `P0–P3` priority register |
+| **Week 11** | [`docs/week-11/sprint-quality-quick-checks.md`](docs/week-11/sprint-quality-quick-checks.md) | Sprint 0–2 quality quick checks |
+| **Week 11** | [`docs/week-11/evidence/`](docs/week-11/evidence/) | Verification logs (`07f1aeb`) |
+| **Week 11** | [`docs/week-11/receipts/`](docs/week-11/receipts/) | Week 11 individual receipts |
+| **Week 10** | [`docs/week-10/ai-use-and-code-ownership-audit.md`](docs/week-10/ai-use-and-code-ownership-audit.md) | Canonical 4-area codebase map & AI audit |
+| **Week 10** | [`docs/week-10/weekly-report.md`](docs/week-10/weekly-report.md) | Week 10 report & peer check matrix |
+| **Week 10** | [`docs/week-10/work-checklist.md`](docs/week-10/work-checklist.md) | Week 10 work checklist |
+| **Week 10** | [`docs/week-10/slices/`](docs/week-10/slices/) | 4 individual roadmap slices |
+| **Week 10** | [`docs/week-10/receipts/`](docs/week-10/receipts/) | Week 10 individual receipts |
+| **Week 10** | [`docs/week-10/evidence/`](docs/week-10/evidence/) | Area handoffs (Aditya, Kushan, Aanchal, Rohit) |
+| **Week 09** | [`docs/week-09/weekly-report.md`](docs/week-09/weekly-report.md) | ShopCraft pivot & Week 9 report |
+| **Week 09** | [`docs/week-09/mvp-contract.md`](docs/week-09/mvp-contract.md) | Scope cut & finish/cut lists |
+| **Week 09** | [`docs/week-09/final-demo-roadmap.md`](docs/week-09/final-demo-roadmap.md) | Final demo promise, core journey & fallback link |
+| **Week 09** | [`docs/week-09/core-demo-evidence-matrix.md`](docs/week-09/core-demo-evidence-matrix.md) | PASS / FAIL / NOT TESTED evidence matrix |
+| **Week 09** | [`docs/week-09/sprint-quality-quick-checks.md`](docs/week-09/sprint-quality-quick-checks.md) | Week 9 quality quick checks |
+| **Week 09** | [`docs/week-09/receipts/`](docs/week-09/receipts/) | Week 9 individual receipts |
+| **Planning** | [`.planning/ROADMAP.md`](.planning/ROADMAP.md) | Milestone & vertical slice roadmap |
+
+</details>
 
 ---
 
-## ⚖️ Transparent Boundaries & Non-Claims
-To maintain absolute engineering integrity:
-- **Sandbox Currency:** Khalti transactions run in the official sandbox environment; **no real fiat currency moves**.
-- **Scope Cuts:** Recurring card auto-debit, live courier GPS APIs, and AI recommender questionnaires have been formally cut to protect our delivery schedule for the Week 11 MVP Freeze Gate (November 12, 2026).
+## Engineering Team & Roles
+
+| Student | GitHub | Codebase Area | Core Responsibility |
+|---|---|---|---|
+| **Aditya Kumar Gupta** | [`@notyouradhee`](https://github.com/notyouradhee) | Area 1 (Backup: `@Rohit-coder201`) | Project Lead, Multi-Tenant Architecture, PostgreSQL `FORCE RLS`, Khalti Sandbox v2, Merchant Console |
+| **Kushan Sunuwar** | [`@Kushan2191`](https://github.com/Kushan2191) | Area 2 (Backup: `@jaasly07`) | QA Lead, Non-Author Sandbox Verification, Clean-Clone Runbooks & Edge-Case Testing |
+| **Aanchal Chand Thakuri** | [`@jaasly07`](https://github.com/jaasly07) | Area 3 (Backup: `@Kushan2191`) | Storefront UI/UX, Mobile Viewport Ergonomics (`360px`/`390px`), WCAG AA Contrast |
+| **Rohit Chhantyal** | [`@Rohit-coder201`](https://github.com/Rohit-coder201) | Area 4 (Backup: `@notyouradhee`) | DevOps, `/api/health/` Probe, Order Lifecycle State Machine, CI `FORCE RLS` Checks |
 
 ---
-*Built with ❤️ in Nepal for the Ulsan College Capstone Design Course (Fall 2026).*
+
+Built in Nepal for the Ulsan College Capstone Design Course (Fall 2026).
